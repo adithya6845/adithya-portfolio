@@ -743,6 +743,9 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     heading_row = more_heading.parent
     more_wrapper = heading_row.parent
     more_wrapper["id"] = "more-projects-wrapper"
+    # Keep the compact cards compact: cap the block width so each card stays
+    # around 500px on desktop instead of stretching to 600px+.
+    add_cls(more_wrapper, "max-w-5xl", "mx-auto", "w-full")
     grid = more_wrapper.find("div", class_="grid")
     if grid is None:
         raise RuntimeError("More Projects grid not found")
@@ -763,7 +766,7 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         article["data-category"] = meta["category"]
         article["data-project-card"] = slug
         for img in article.find_all("img"):
-            img["sizes"] = "(min-width: 768px) 560px, 100vw"
+            img["sizes"] = "(min-width: 768px) 500px, 100vw"
     count_span = next((s for s in heading_row.find_all("span") if text_of(s).endswith("projects")), None)
     if count_span:
         count_span["id"] = "more-projects-count"
