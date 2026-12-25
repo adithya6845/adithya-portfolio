@@ -20,11 +20,9 @@
 | `projects/meditwin/index.html` | `/projects/meditwin` (Digital Twin & AI Drug Analysis) |
 | `projects/predictive-traffic-density/index.html` | `/projects/predictive-traffic-density` |
 | `projects/ar-healthcare-training/index.html` | `/projects/ar-healthcare-training` |
-| `projects/phishing-email-classifier/index.html` | `/projects/phishing-email-classifier` |
 | `projects/voice-authentication/index.html` | `/projects/voice-authentication` |
-| `projects/employee-inventory/index.html` | `/projects/employee-inventory` |
 
-`vite.config.js` declares all ten HTML inputs in MPA mode and rewrites clean URLs such as `/projects/vyapaar-ai` to the matching `index.html` in both dev and preview. `npm run build` writes to `dist/`, which is the publishable static root. Vite's dev server runs on port 3000 for Preview.
+`vite.config.js` declares all eight HTML inputs in MPA mode and rewrites clean URLs such as `/projects/vyapaar-ai` to the matching `index.html` in both dev and preview. `npm run build` writes to `dist/`, which is the publishable static root. Vite's dev server runs on port 3000 for Preview.
 
 ## Source layout
 

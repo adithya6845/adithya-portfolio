@@ -39,9 +39,7 @@ const PROJECT_DATES = {
   meditwin: 'Digital Twin',
   'predictive-traffic-density': 'LSTM Forecast',
   'ar-healthcare-training': 'AR Training',
-  'phishing-email-classifier': 'NLP Security',
   'voice-authentication': 'Voice Biometrics',
-  'employee-inventory': 'Full-stack',
 };
 
 /* -------------------------------------------------------------------------- */

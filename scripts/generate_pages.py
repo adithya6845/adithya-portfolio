@@ -69,23 +69,11 @@ PROJECT_META = {
         "date": "AR Training",
         "blurb": "Augmented reality first-aid and CPR training simulator with guided 3D steps.",
     },
-    "phishing-email-classifier": {
-        "title": "Phishing Email Classifier",
-        "category": "Security",
-        "date": "NLP Security",
-        "blurb": "NLP security filter that reads an email's wording and links before you click.",
-    },
     "voice-authentication": {
         "title": "Voice-Based Secure Authentication",
         "category": "Security",
         "date": "Voice Biometrics",
         "blurb": "Passwordless identity that verifies who you are from your voice.",
-    },
-    "employee-inventory": {
-        "title": "Employee Inventory Management",
-        "category": "Full-stack",
-        "date": "Full-stack",
-        "blurb": "Full-stack asset operations for tracking company equipment end to end.",
     },
 }
 
@@ -107,12 +95,13 @@ RESUME_VERSIONS = {
     },
 }
 
+REMOVED_FILTERS = {"🔌 Full-stack"}
+
 FILTERS = {
-    "All Projects (9)": "all",
+    "All Projects (9)": "all",  # reference label; text is rewritten to the live count below
     "★ Flagships (3)": "Flagship",
     "🧠 AI & Vision": "AI & Vision",
     "🕶️ AR/VR": "AR/VR",
-    "🔌 Full-stack": "Full-stack",
     "🔐 Security": "Security",
 }
 
@@ -687,6 +676,12 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         raise RuntimeError(f"Expected 8 home sections, found {len(sections)}")
     hero, projects, about, experience, awards, process, skills, contact = sections
 
+    # Projects that are no longer part of the portfolio are dropped before any
+    # image work, so their cards and images never reach the output.
+    for article in projects.find_all("article", attrs={"data-slug": True}):
+        if article.get("data-slug") not in PROJECT_META:
+            article.decompose()
+
     # Images before style cleanup.
     for index, img in enumerate(root.find_all("img")):
         optimize_img(img, eager=(index == 0))
@@ -752,11 +747,16 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     if grid is None:
         raise RuntimeError("More Projects grid not found")
     grid["id"] = "more-projects-grid"
-    for index, article in enumerate(grid.find_all("article", recursive=False)):
+    more_index = 0
+    for article in grid.find_all("article", recursive=False):
         slug = article.get("data-slug")
         meta = PROJECT_META.get(slug)
         if meta is None:
-            raise RuntimeError(f"Unknown project slug: {slug}")
+            # Projects cut from the portfolio are not rendered at all.
+            article.decompose()
+            continue
+        index = more_index
+        more_index += 1
         rotation = -1.0 if index % 2 == 0 else 1.0
         reveal(article, y=40, rot=rotation, rest=rotation, delay=index * 80, dur=0.85, fade=0.55)
         add_cls(article, "project-compact")
@@ -767,6 +767,8 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     count_span = next((s for s in heading_row.find_all("span") if text_of(s).endswith("projects")), None)
     if count_span:
         count_span["id"] = "more-projects-count"
+        shown_more = sum(1 for a in grid.find_all("article", recursive=False) if a.get("data-slug") in PROJECT_META)
+        count_span.string = f"{shown_more} {'project' if shown_more == 1 else 'projects'}"
 
     filter_row = find_cls(projects, "flex", "flex-wrap", "gap-2", "mt-6")
     if filter_row is None:
@@ -777,6 +779,10 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         if label in FILTERS:
             button["data-filter"] = FILTERS[label]
             seen_filters.add(FILTERS[label])
+            if FILTERS[label] == "all":
+                button.string = f"All Projects ({len(PROJECT_META)})"
+        elif label in REMOVED_FILTERS:
+            button.decompose()
         else:
             raise RuntimeError(f"Unmapped project filter: {label!r}")
     if seen_filters != set(FILTERS.values()):

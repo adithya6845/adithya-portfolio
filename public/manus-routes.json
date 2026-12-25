@@ -29,16 +29,8 @@
       "title": "AR Healthcare Training · Case Study"
     },
     {
-      "path": "/projects/phishing-email-classifier",
-      "title": "Phishing Email Classifier · Case Study"
-    },
-    {
       "path": "/projects/voice-authentication",
       "title": "Voice-Based Secure Authentication · Case Study"
-    },
-    {
-      "path": "/projects/employee-inventory",
-      "title": "Employee Inventory Management · Case Study"
     }
   ]
 }

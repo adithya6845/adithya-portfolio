@@ -76,14 +76,6 @@ PROJECTS: dict[str, dict[str, str]] = {
         "challenges": "Keeping AR tracking stable on a flat mannequin, keeping the 3D heart and hand models light enough for phones, and designing feedback that teaches correct rhythm without overwhelming a first-time learner.",
         "outcome": "A working AR training tool that lets anyone rehearse life-saving CPR, guided by 3D visuals, before they ever have to do it for real.",
     },
-    "phishing-email-classifier": {
-        "tagline": "An NLP security filter that judges an email by its wording and links, not just its sender.",
-        "problem": "Phishing is still the easiest way into a company. The dangerous emails are the convincing ones — a slightly wrong domain, an urgent deadline, a familiar invoice — and busy people and keyword filters fall for them every day.",
-        "built": "A screening layer that reads an email the way an analyst would: who really sent it, whether SPF, DKIM and DMARC pass, which links it pushes you to, and how it pressures you. Raw MIME is parsed into text and URL features, classified by a scikit-learn model trained on labelled phishing and legitimate email, and evaluated on a held-out split. Each verdict is explained from the feature weights behind it.",
-        "card_result": "",
-        "challenges": "Catching subtle social-engineering language without flagging real business email, keeping recall high on lookalike domains, and making the verdict explainable enough for a security team to act on quickly.",
-        "outcome": "An explainable phishing filter that shows its work — verdict, confidence and exactly which red flags triggered it.",
-    },
     "voice-authentication": {
         "tagline": "Passwordless sign-in that verifies who you are from the sound of your voice.",
         "problem": "Passwords get forgotten, reused and phished. Your voice is something you already carry everywhere — but using it as a key only works if the system can tell you apart from a recording of you.",
@@ -91,14 +83,6 @@ PROJECTS: dict[str, dict[str, str]] = {
         "card_result": "",
         "challenges": "Keeping verification reliable across different microphones, background noise and natural variation in a person's voice, while still rejecting recordings that try to impersonate an enrolled user.",
         "outcome": "A working passwordless voice login with speaker verification, replay protection and a full audit trail.",
-    },
-    "employee-inventory": {
-        "tagline": "Asset tracking that remembers who has which laptop, when it is due and what came back damaged.",
-        "problem": "Laptops, monitors and phones disappear in companies not because they are stolen, but because nobody knows who has what. Assignments live in spreadsheets, returns are forgotten, and damage has no proof.",
-        "built": "An internal asset operations platform that follows every device through its whole life — assigned, reassigned, returned, damaged, in repair. Every change is written as an event, so history is never overwritten; damage reports carry photo evidence, role-based access separates admins, managers and staff, and overdue returns are called out on one dashboard.",
-        "card_result": "",
-        "challenges": "Modelling an asset lifecycle that stays accurate across reassignment, returns and damage without overwriting history, and keeping the interface fast as the register grows.",
-        "outcome": "A deployable asset-management platform — live on Vercel — where every device has an owner and an audit trail.",
     },
 }
 
@@ -130,7 +114,7 @@ HOME_COPY: list[dict] = [
     # Projects section
     _t(
         "#projects .section-heading p",
-        "Nine builds, each one answering a problem I could point at: a voice-first assistant for small shops, a life-size dish on your table, cameras steered in plain English, a patient digital twin, a 30-minute traffic forecast for Bengaluru and an AR CPR trainer. Every screen in these images is the real product.",
+        "Seven builds, each one answering a problem I could point at: a voice-first assistant for small shops, a life-size dish on your table, cameras steered in plain English, a patient digital twin, a 30-minute traffic forecast for Bengaluru, a voice login and an AR CPR trainer. Every screen in these images is the real product.",
     ),
     # About section
     _t(
@@ -149,7 +133,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         ".about-note p",
-        "I build AI and AR/VR systems end to end: AR Bites puts life-size dishes on restaurant tables, Synthetic Sentinel turns YOLOv8 into surveillance you can steer in plain English, Vyapaar AI gives small shops a voice-first business assistant, MediTwin simulates patient health and flags drug interactions, and TrafficIQ forecasts Bengaluru's congestion 30 minutes out. A phishing classifier, a voice login and an AR CPR trainer round out the set.",
+        "I build AI and AR/VR systems end to end: AR Bites puts life-size dishes on restaurant tables, Synthetic Sentinel turns YOLOv8 into surveillance you can steer in plain English, Vyapaar AI gives small shops a voice-first business assistant, MediTwin simulates patient health and flags drug interactions, and TrafficIQ forecasts Bengaluru's congestion 30 minutes out. A voice login and an AR CPR trainer round out the set.",
         index=2,
     ),
     _t(
