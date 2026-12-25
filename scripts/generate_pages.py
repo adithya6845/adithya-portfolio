@@ -939,16 +939,6 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
             if "bg-[#fdba74]" in classes:
                 el["class"] = ["bg-[#e2e8f0]" if c == "bg-[#fdba74]" else c for c in classes]
 
-    # Prize money is not shown anywhere: drop every rupee badge from the award
-    # cards and the podium, then remove footer rows that are left empty.
-    for span in awards.find_all("span"):
-        if "₹" in text_of(span):
-            span.decompose()
-    for row in awards.find_all("div"):
-        classes = row.get("class") or []
-        if "border-t-2" in classes and "border-dashed" in classes and not text_of(row).strip():
-            row.decompose()
-
     award_tabs = next(
         (c for c in awards.find_all("div", recursive=False) if has_cls(c, "flex", "flex-wrap", "items-center", "gap-2", "mb-6")),
         None,
@@ -973,6 +963,16 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     if awards_grid is None:
         raise RuntimeError("Awards grid not found")
     awards_grid["id"] = "awards-grid"
+    # Prize money is shown on the three podium trophies only; the award cards
+    # carry the place and event without rupee badges, and footer rows that are
+    # left empty are dropped.
+    for span in awards_grid.find_all("span"):
+        if "₹" in text_of(span):
+            span.decompose()
+    for row in awards_grid.find_all("div"):
+        classes = row.get("class") or []
+        if "border-t-2" in classes and "border-dashed" in classes and not text_of(row).strip():
+            row.decompose()
     award_cards = awards_grid.find_all("article", recursive=False)
     if len(award_cards) != 14:
         raise RuntimeError(f"Expected 14 award cards, found {len(award_cards)}")
