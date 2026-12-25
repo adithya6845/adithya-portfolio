@@ -51,29 +51,30 @@ PROJECT_META = {
         "date": "Computer Vision",
         "blurb": "AI surveillance mission control — YOLOv8 cameras steered by plain-English commands.",
     },
-    "meditwin": {
-        "title": "Digital Twin & AI Drug Analysis",
-        "category": "AI & Vision",
-        "date": "Digital Twin",
-        "blurb": "AI digital twin that simulates patient health over time and flags drug-drug interactions.",
-    },
-    "predictive-traffic-density": {
-        "title": "Predictive Traffic Density",
-        "category": "AI & Vision",
-        "date": "LSTM Forecast",
-        "blurb": "LSTM forecasting of live traffic congestion on a real-time Bengaluru map.",
-    },
     "ar-healthcare-training": {
         "title": "AR Healthcare Training",
         "category": "AR/VR",
         "date": "AR Training",
         "blurb": "Augmented reality first-aid and CPR training simulator with guided 3D steps.",
     },
-    "voice-authentication": {
-        "title": "Voice-Based Secure Authentication",
+    "anveshak": {
+        "title": "Anveshak",
         "category": "Security",
-        "date": "Voice Biometrics",
-        "blurb": "Passwordless identity that verifies who you are from your voice.",
+        "date": "Crime Prediction",
+        "blurb": "Hawkes-process cybercrime prediction console — forecasts ATM fraud hotspots and verifies suspect UPI payments.",
+    },
+}
+
+# Projects that only exist in the reference capture as compact cards (no case
+# study page there). The generator clones a compact card for each of these.
+EXTRA_MORE_CARDS = {
+    "anveshak": {
+        "badge": "2026 · Security",
+        "tags": ["React", "Leaflet", "Hawkes Process", "SSE"],
+        "github": "https://github.com/adithya6845/Anveshak-SIH26184",
+        "image": "/projects/anveshak-3d.webp",
+        # Compact card cloned from this reference card.
+        "template": "voice-authentication",
     },
 }
 
@@ -95,12 +96,11 @@ RESUME_VERSIONS = {
     },
 }
 
-REMOVED_FILTERS = {"🔌 Full-stack"}
+REMOVED_FILTERS = {"🔌 Full-stack", "🧠 AI & Vision"}  # no projects left in these categories
 
 FILTERS = {
     "All Projects (9)": "all",  # reference label; text is rewritten to the live count below
     "★ Flagships (3)": "Flagship",
-    "🧠 AI & Vision": "AI & Vision",
     "🕶️ AR/VR": "AR/VR",
     "🔐 Security": "Security",
 }
@@ -663,6 +663,266 @@ def prepare_hero(hero: Tag) -> None:
         node.replace_with("Web Dev Intern")
 
 
+# Skill tags in the reference capture are annotated with the project they were
+# used in. Projects that left the portfolio are re-pointed at live ones here:
+# {skill card index: {tag index: (tool label, "↳ project" note)}}.
+SKILL_TAG_FIXES = {
+    0: {  # AI / ML & Computer Vision
+        2: ("scikit-learn", "↳ Anveshak risk model"),
+        3: ("NLP & feature engineering", "↳ Anveshak SMS analyser"),
+        5: ("Hawkes process forecasting", "↳ Anveshak"),
+        6: ("ML risk models", "↳ Anveshak"),
+    },
+    2: {  # Full-stack Engineering
+        1: ("Node.js & Express", "↳ Vayu Aarambh"),
+        2: ("FastAPI & Flask", "↳ Synthetic Sentinel & Vyapaar AI"),
+        4: ("Tailwind CSS & Vite", "↳ AR Bites & Anveshak"),
+    },
+    3: {  # Languages, Data & Tooling
+        3: ("MongoDB & MySQL", "↳ Backend builds"),
+    },
+}
+
+
+def rewrite_skill_tags(skills: Tag) -> None:
+    cards = skills.find_all(class_="skill-card")
+    for card_index, fixes in SKILL_TAG_FIXES.items():
+        if card_index >= len(cards):
+            raise RuntimeError(f"skill card {card_index} missing")
+        tags = cards[card_index].find_all("div", class_="group/tag")
+        for tag_index, (label, note) in fixes.items():
+            if tag_index >= len(tags):
+                raise RuntimeError(f"skill card {card_index} tag {tag_index} missing")
+            spans = tags[tag_index].find_all("span")
+            if len(spans) < 2:
+                raise RuntimeError(f"skill card {card_index} tag {tag_index} has no note span")
+            spans[0].string = label
+            spans[1].string = note
+
+
+def rewrite_compact_card(card: Tag, slug: str, cfg: dict) -> None:
+    """Rewrite a cloned compact card so it presents `slug`."""
+    meta = PROJECT_META[slug]
+    card["data-slug"] = slug
+    card["data-category"] = meta["category"]
+    card["data-project-card"] = slug
+
+    badge = find_cls(card, "top-2", "left-2")
+    if badge is None:
+        raise RuntimeError(f"{slug}: compact card badge not found")
+    badge.string = cfg["badge"]
+
+    img = card.find("img")
+    if img is None:
+        raise RuntimeError(f"{slug}: compact card image not found")
+    img["alt"] = meta["title"]
+    img["src"] = cfg["image"]
+    img.attrs.pop("srcset", None)
+
+    heading = card.find("h4")
+    title_link = heading.find("a") if heading else None
+    if title_link is None:
+        raise RuntimeError(f"{slug}: compact card title link not found")
+    title_link["href"] = f"/projects/{slug}"
+    title_link.string = meta["title"]
+
+    tags_row = find_cls(card, "gap-1", "mb-4")
+    if tags_row is None:
+        raise RuntimeError(f"{slug}: compact card tag row not found")
+    tag_spans = tags_row.find_all("span")
+    if not tag_spans:
+        raise RuntimeError(f"{slug}: compact card has no tag to clone")
+    tag_template = BeautifulSoup(str(tag_spans[0]), "html.parser").find("span")
+    for span in tag_spans:
+        span.decompose()
+    for tag in cfg["tags"]:
+        clone = BeautifulSoup(str(tag_template), "html.parser").find("span")
+        clone.string = tag
+        tags_row.append(clone)
+
+    view_link = next((a for a in card.find_all("a", href=True) if "View Case Study" in text_of(a)), None)
+    if view_link is None:
+        raise RuntimeError(f"{slug}: compact card view link not found")
+    view_link["href"] = f"/projects/{slug}"
+
+    code_link = next((a for a in card.find_all("a", href=True) if a.get("target") == "_blank"), None)
+    if code_link is None:
+        raise RuntimeError(f"{slug}: compact card code link not found")
+    code_link["href"] = cfg["github"]
+
+
+def rewrite_project_nav(main: Tag, slug: str) -> None:
+    """Point the case-study prev/next footer at the live project order."""
+    order = list(PROJECT_META)
+    if slug not in order or len(order) < 2:
+        return
+    index = order.index(slug)
+    prev_slug = order[index - 1]
+    next_slug = order[(index + 1) % len(order)]
+    article = main.find("article")
+    footer = next((d for d in article.find_all("div") if has_cls(d, "mt-12", "grid")), None) if article else None
+    if footer is None:
+        raise RuntimeError(f"{slug}: project nav footer not found")
+    links = footer.find_all("a", href=True)
+    if len(links) != 2:
+        raise RuntimeError(f"{slug}: expected 2 project nav links, found {len(links)}")
+    for link, target in zip(links, (prev_slug, next_slug)):
+        link["href"] = f"/projects/{target}"
+        label = next((s for s in link.find_all("span") if "font-display" in (s.get("class") or [])), None)
+        if label is None:
+            raise RuntimeError(f"{slug}: project nav label not found")
+        label.string = PROJECT_META[target]["title"]
+
+
+# The Anveshak case study is built from the compact-project capture (same
+# layout as AR Healthcare Training); everything project-specific is rewritten
+# here and the tagline/problem/approach/challenges/outcome come from
+# PROJECT_COPY like every other page.
+ANVESHAK_PAGE = {
+    "badge": "Security",
+    "date": "2026 · SIH build",
+    "title": "Anveshak",
+    "role": "Frontend & Risk Modelling",
+    "timeline": "SIH 2026",
+    "status": "Working prototype",
+    "github": "https://github.com/adithya6845/Anveshak-SIH26184",
+    "github_label": "adithya6845 · Anveshak",
+    "tags": ["React", "Vite", "Tailwind CSS", "Leaflet", "SSE"],
+    "image": "/projects/anveshak-3d.webp",
+    "topbar": "CASE STUDY // SECURITY",
+    "architecture": (
+        "React 18 and Vite on the front, Tailwind for the console styling and Leaflet for the map. "
+        "A thin API layer talks to the backend over REST and Server-Sent Events for the live feed, "
+        "with routes for SMS analysis, QR verification, case tracing and ATM lookup. The Hawkes "
+        "scoring lives in one shared module, so the map, the dashboard and the engine room all rank "
+        "terminals the same way. When the backend isn't reachable the console falls back to bundled "
+        "seed data and an offline simulation, so the demo never goes dark."
+    ),
+    "features": [
+        "Live crime map with a risk score on every ATM terminal",
+        "Hawkes-process forecast for now, +2h, +6h and +24h",
+        "SMS scam detector with verdict, risk score and matched rules",
+        "UPI QR verification with in-browser camera scanning",
+        "Case tracing, suspect and money-trail views, PDF dossier export",
+    ],
+}
+
+
+def rewrite_anveshak_page(page: BeautifulSoup) -> None:
+    cfg = ANVESHAK_PAGE
+    main = page.find("main")
+    if main is None:
+        raise RuntimeError("anveshak: main not found")
+
+    topbar = next((s for s in main.find_all("span") if text_of(s).startswith("CASE STUDY")), None)
+    if topbar is None:
+        raise RuntimeError("anveshak: topbar label not found")
+    topbar.string = cfg["topbar"]
+
+    article = main.find("article")
+    header = next((d for d in article.find_all("div", recursive=False) if has_cls(d, "border-b-2", "pb-8")), None)
+    if header is None:
+        raise RuntimeError("anveshak: article header not found")
+
+    badge = find_cls(header, "rubber-stamp")
+    if badge is None:
+        raise RuntimeError("anveshak: category badge not found")
+    badge.string = cfg["badge"]
+
+    date_span = next((s for s in header.find_all("span") if text_of(s).startswith("2025")), None)
+    if date_span is None:
+        raise RuntimeError("anveshak: date badge not found")
+    date_span.string = cfg["date"]
+
+    h1 = header.find("h1")
+    if h1 is None:
+        raise RuntimeError("anveshak: h1 not found")
+    h1.string = cfg["title"]
+
+    meta_grid = find_cls(header, "grid", "grid-cols-2")
+    if meta_grid is None:
+        raise RuntimeError("anveshak: meta grid not found")
+    values = {"Role": cfg["role"], "Timeline": cfg["timeline"], "Status": cfg["status"]}
+    seen = 0
+    for cell in meta_grid.find_all("div", recursive=False):
+        spans = cell.find_all("span")
+        if len(spans) < 2:
+            continue
+        label = text_of(spans[0])
+        if label in values:
+            spans[1].string = values[label]
+            seen += 1
+    if seen != len(values):
+        raise RuntimeError(f"anveshak: meta grid fields rewritten {seen}/{len(values)}")
+
+    github = header.find("a", href=True)
+    if github is None:
+        raise RuntimeError("anveshak: github link not found")
+    github["href"] = cfg["github"]
+    github_label = github.find("span")
+    if github_label is None:
+        raise RuntimeError("anveshak: github label not found")
+    github_label.string = cfg["github_label"]
+
+    tags_row = find_cls(header, "gap-1.5", "flex-wrap")
+    if tags_row is None:
+        raise RuntimeError("anveshak: tag row not found")
+    tag_spans = tags_row.find_all("span")
+    if not tag_spans:
+        raise RuntimeError("anveshak: no tag to clone")
+    tag_template = BeautifulSoup(str(tag_spans[0]), "html.parser").find("span")
+    for span in tag_spans:
+        span.decompose()
+    for tag in cfg["tags"]:
+        clone = BeautifulSoup(str(tag_template), "html.parser").find("span")
+        clone.string = tag
+        tags_row.append(clone)
+
+    img = article.find("img")
+    if img is None:
+        raise RuntimeError("anveshak: hero image not found")
+    img["src"] = cfg["image"]
+    img["alt"] = cfg["title"]
+
+    body = find_cls(article, "space-y-8")
+    sections = body.find_all("section", recursive=False)
+    if len(sections) < 6:
+        raise RuntimeError(f"anveshak: expected 6 sections, found {len(sections)}")
+    architecture = sections[2].find("p")
+    if architecture is None:
+        raise RuntimeError("anveshak: architecture paragraph not found")
+    architecture.string = cfg["architecture"]
+
+    items = sections[3].find_all("li")
+    if not items:
+        raise RuntimeError("anveshak: feature list not found")
+    li_template = BeautifulSoup(str(items[0]), "html.parser").find("li")
+    for li in items:
+        li.decompose()
+    ul = sections[3].find("ul")
+    for feature in cfg["features"]:
+        clone = BeautifulSoup(str(li_template), "html.parser").find("li")
+        clone.find("span").string = feature
+        ul.append(clone)
+
+    tech = next((d for d in body.find_all("div", recursive=False) if has_cls(d, "pt-4")), None)
+    if tech is None:
+        raise RuntimeError("anveshak: technologies-used block not found")
+    tech_row = find_cls(tech, "flex", "flex-wrap", "gap-1.5")
+    if tech_row is None:
+        raise RuntimeError("anveshak: technologies-used row not found")
+    tech_spans = tech_row.find_all("span")
+    if not tech_spans:
+        raise RuntimeError("anveshak: no technology tag to clone")
+    tech_template = BeautifulSoup(str(tech_spans[0]), "html.parser").find("span")
+    for span in tech_spans:
+        span.decompose()
+    for tag in cfg["tags"]:
+        clone = BeautifulSoup(str(tech_template), "html.parser").find("span")
+        clone.string = tag
+        tech_row.append(clone)
+
+
 def prepare_home_main(soup: BeautifulSoup) -> Tag:
     main = soup.find("main")
     root = next(
@@ -675,6 +935,23 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     if len(sections) != 8:
         raise RuntimeError(f"Expected 8 home sections, found {len(sections)}")
     hero, projects, about, experience, awards, process, skills, contact = sections
+
+    # Projects that exist only in our content (no reference card) get a cloned
+    # compact card before the pruning pass below.
+    for extra_slug, cfg in EXTRA_MORE_CARDS.items():
+        if extra_slug not in PROJECT_META:
+            continue
+        if any(a.get("data-slug") == extra_slug for a in projects.find_all("article", attrs={"data-slug": True})):
+            continue
+        template = next(
+            (a for a in projects.find_all("article", attrs={"data-slug": cfg["template"]})),
+            None,
+        )
+        if template is None:
+            raise RuntimeError(f"Compact card template not found: {cfg['template']}")
+        card = BeautifulSoup(str(template), "html.parser").find("article")
+        rewrite_compact_card(card, extra_slug, cfg)
+        template.parent.append(card)
 
     # Projects that are no longer part of the portfolio are dropped before any
     # image work, so their cards and images never reach the output.
@@ -1023,6 +1300,7 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         rotation = -0.8 if index % 2 == 0 else 0.8
         reveal(card, y=40, rot=rotation, rest=rotation, delay=index * 100, dur=0.85, fade=0.55)
         add_cls(card, "skill-card")
+    rewrite_skill_tags(skills)
 
     # --- Contact -----------------------------------------------------------
     contact_wrap = next((c for c in contact.find_all("div", recursive=False) if has_cls(c, "max-w-4xl")), None)
@@ -1141,11 +1419,18 @@ def build() -> None:
     print("wrote index.html", len(home_html))
 
     for slug, meta in PROJECT_META.items():
-        page = BeautifulSoup((REF / "pages" / f"{slug}.html").read_text(), "html.parser")
+        if slug == "anveshak":
+            # No reference capture of its own: reuse the compact case-study
+            # layout and rewrite every project-specific field.
+            page = BeautifulSoup((REF / "pages" / "ar-healthcare-training.html").read_text(), "html.parser")
+            rewrite_anveshak_page(page)
+        else:
+            page = BeautifulSoup((REF / "pages" / f"{slug}.html").read_text(), "html.parser")
         page_header = build_header(home)
         page_footer = build_footer(home)
         page_modal = build_resume_modal()
         page_main = prepare_project_main(page, slug)
+        rewrite_project_nav(page_main, slug)
         page_main["id"] = "main-content"
         title = f"{meta['title']} · Case Study | {PERSON}"
         description = f"{meta['title']} case study by {PERSON}: {meta['blurb']}"

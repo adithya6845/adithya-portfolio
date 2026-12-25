@@ -36,10 +36,8 @@ const PROJECT_DATES = {
   'vyapaar-ai': 'Voice AI',
   'ar-bites': 'WebAR',
   'synthetic-sentinel': 'Computer Vision',
-  meditwin: 'Digital Twin',
-  'predictive-traffic-density': 'LSTM Forecast',
   'ar-healthcare-training': 'AR Training',
-  'voice-authentication': 'Voice Biometrics',
+  anveshak: 'Crime Prediction',
 };
 
 /* -------------------------------------------------------------------------- */

@@ -17,20 +17,12 @@
       "title": "Synthetic Sentinel · Case Study"
     },
     {
-      "path": "/projects/meditwin",
-      "title": "Digital Twin & AI Drug Analysis · Case Study"
-    },
-    {
-      "path": "/projects/predictive-traffic-density",
-      "title": "Predictive Traffic Density · Case Study"
-    },
-    {
       "path": "/projects/ar-healthcare-training",
       "title": "AR Healthcare Training · Case Study"
     },
     {
-      "path": "/projects/voice-authentication",
-      "title": "Voice-Based Secure Authentication · Case Study"
+      "path": "/projects/anveshak",
+      "title": "Anveshak · Case Study"
     }
   ]
 }

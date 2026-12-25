@@ -52,22 +52,6 @@ PROJECTS: dict[str, dict[str, str]] = {
         "challenges": "Keeping detection fast enough for a smooth live feed while streaming annotated frames to the browser, evaluating zone hits and dwell timers without dropping frames, and constraining the LLM to return valid monitoring config instead of free text.",
         "outcome": "A working AI camera operator: it watches, alerts, remembers every event in SQLite, and does what it is told in plain English.",
     },
-    "meditwin": {
-        "tagline": "AI digital twin that simulates patient health over time and flags drug-drug interactions.",
-        "problem": "Heart disease and diabetes build quietly over years, and a ten-minute check-up rarely shows a patient how everyday habits shape the next decade. Clinicians have the numbers but no simple way to show what changing today would actually do — or whether a new prescription conflicts with what the patient already takes.",
-        "built": "A patient digital twin that projects health metrics forward from today's vitals and lifestyle, checks every medication combination for drug-drug interactions, and turns both into a personalised treatment plan. Flask and PostgreSQL sit underneath; move the sliders for steps, salt, sleep or smoking and the risk curve redraws live.",
-        "card_result": "",
-        "challenges": "Making predictions feel instant while the sliders move, explaining a model's output in language a patient can act on, and structuring the Flask API so the models can be retrained without rewriting the front end.",
-        "outcome": "A digital-twin dashboard that turns “what if I changed this?” into a visible risk curve, a flagged interaction list and a short, actionable plan.",
-    },
-    "predictive-traffic-density": {
-        "tagline": "LSTM forecasting of live traffic congestion on a real-time Bengaluru map.",
-        "problem": "Traffic data is recorded, but drivers see it too late. A map that shows congestion as it is now doesn't help anyone decide whether to leave — people need to know how bad the road will be 15 to 30 minutes from now.",
-        "built": "An LSTM time-series model trained on historical road-sensor readings learns each road's daily and weekly rhythm. An async FastAPI backend serves next-30-minute forecasts, Firebase ingests the live sensor readings, and a React and Leaflet.js dashboard paints every segment green, amber or red before the jam forms.",
-        "card_result": "",
-        "challenges": "Handling noisy, missing sensor readings, keeping inference fast enough for a live map, and shaping sequences that capture both rush-hour spikes and quiet weekends.",
-        "outcome": "A deployed dashboard at ptds-jade.vercel.app that shows not just where traffic is — but where it is about to be.",
-    },
     "ar-healthcare-training": {
         "tagline": "AR first-aid and CPR training simulator — guided hand placement, depth and rhythm in 3D.",
         "problem": "Most people have never done a chest compression, and a classroom video doesn't prepare you for the moment. You learn CPR by doing the steps on something — with the guidance right where you are looking.",
@@ -76,13 +60,13 @@ PROJECTS: dict[str, dict[str, str]] = {
         "challenges": "Keeping AR tracking stable on a flat mannequin, keeping the 3D heart and hand models light enough for phones, and designing feedback that teaches correct rhythm without overwhelming a first-time learner.",
         "outcome": "A working AR training tool that lets anyone rehearse life-saving CPR, guided by 3D visuals, before they ever have to do it for real.",
     },
-    "voice-authentication": {
-        "tagline": "Passwordless sign-in that verifies who you are from the sound of your voice.",
-        "problem": "Passwords get forgotten, reused and phished. Your voice is something you already carry everywhere — but using it as a key only works if the system can tell you apart from a recording of you.",
-        "built": "Enrol your voice once and every later login is matched against your speaker profile. Audio is cleaned, converted into MFCCs and mel-spectrograms, and compared by cosine similarity; wrong speakers and replayed recordings are rejected, and every attempt is written to an audit log with its score and device.",
+    "anveshak": {
+        "tagline": "Cybercrime prediction console — forecasts where ATM fraud will strike next and checks the payment in front of you.",
+        "problem": "Fraud complaints arrive one at a time, after the money has already left. A pattern shows up only in hindsight: the same mule accounts, the same handful of ATMs, the same SMS script. Investigators need to know which terminals are likely to be hit in the next few hours — and citizens need a fast way to check a suspicious text or UPI QR code before they pay.",
+        "built": "ANVESHAK is a dark command console built around a Hawkes-process risk model. Every ATM terminal carries a risk score that rises with nearby complaints and decays over time, so the map shows not only where fraud was reported but where it is likely next — now, +2h, +6h or +24h. A live feed streams new complaints over Server-Sent Events, an SMS analyser returns a verdict with a risk score and the rules that matched, and a browser camera scans and verifies UPI QR codes. Cases can be traced across suspects and money hops, then exported as a PDF dossier.",
         "card_result": "",
-        "challenges": "Keeping verification reliable across different microphones, background noise and natural variation in a person's voice, while still rejecting recordings that try to impersonate an enrolled user.",
-        "outcome": "A working passwordless voice login with speaker verification, replay protection and a full audit trail.",
+        "challenges": "Keeping the map readable while scores update live, keeping the console usable when the backend isn't reachable by falling back to bundled seed data and an offline simulation, and making QR scanning reliable across phones — the native BarcodeDetector where it exists, a ZXing fallback where it doesn't, with torch and zoom only when the device exposes them.",
+        "outcome": "A working front end for a fraud desk: a forecast map ranked by terminal risk, a live complaint feed, SMS and UPI scam checks, and case dossiers that export to PDF. Built for Smart India Hackathon 2026 (problem SIH26184).",
     },
 }
 
@@ -109,12 +93,12 @@ HOME_COPY: list[dict] = [
     # Hero
     _t(
         "section p.text-stone-700",
-        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028, and a Web Development Intern at Vayu Aarambh Innovations (remote) in 2026. I build AI and AR/VR products people can open and use — Vyapaar AI, AR Bites, Synthetic Sentinel, MediTwin and TrafficIQ. A 13× hackathon winner this season, five of them first places.",
+        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028, and a Web Development Intern at Vayu Aarambh Innovations (remote) in 2026. I build AI and AR/VR products people can open and use — Vyapaar AI, AR Bites, Synthetic Sentinel, an AR CPR trainer and Anveshak, a cybercrime prediction console. A 13× hackathon winner this season, five of them first places.",
     ),
     # Projects section
     _t(
         "#projects .section-heading p",
-        "Seven builds, each one answering a problem I could point at: a voice-first assistant for small shops, a life-size dish on your table, cameras steered in plain English, a patient digital twin, a 30-minute traffic forecast for Bengaluru, a voice login and an AR CPR trainer. Every screen in these images is the real product.",
+        "Five builds, each one answering a problem I could point at: a voice-first assistant for small shops, a life-size dish on your table, cameras steered in plain English, an AR CPR trainer that teaches hand placement in 3D, and a console that predicts where ATM fraud will strike next. Every screen in these images is the real product.",
     ),
     # About section
     _t(
@@ -123,7 +107,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         ".about-note p",
-        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028. I started with models, then realised the model is never the product. The product is the dish a diner places on the table, the camera a guard can question, the curve a patient reads and understands.",
+        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028. I started with models, then realised the model is never the product. The product is the dish a diner places on the table, the camera a guard can question, the hotspot a fraud desk can act on before the money moves.",
         index=0,
     ),
     _t(
@@ -133,7 +117,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         ".about-note p",
-        "I build AI and AR/VR systems end to end: AR Bites puts life-size dishes on restaurant tables, Synthetic Sentinel turns YOLOv8 into surveillance you can steer in plain English, Vyapaar AI gives small shops a voice-first business assistant, MediTwin simulates patient health and flags drug interactions, and TrafficIQ forecasts Bengaluru's congestion 30 minutes out. A voice login and an AR CPR trainer round out the set.",
+        "I build AI and AR/VR systems end to end: AR Bites puts life-size dishes on restaurant tables, Synthetic Sentinel turns YOLOv8 into surveillance you can steer in plain English, Vyapaar AI gives small shops a voice-first business assistant, AR Healthcare Training teaches CPR with a 3D heart locked to a mannequin, and Anveshak forecasts which ATMs fraud will hit next for a state cybercrime desk.",
         index=2,
     ),
     _t(
@@ -211,7 +195,7 @@ HOME_COPY: list[dict] = [
         "#skills .section-heading p",
         "No percentage bars and no logo wall. Every tool below is tied to a project you can open, with the build it shipped in.",
     ),
-    _t(".skill-card p", "Detection, NLP and biometrics, evaluated with real metrics", index=0),
+    _t(".skill-card p", "Detection, forecasting and NLP, evaluated with real metrics", index=0),
     _t(".skill-card p", "Browser-based AR and 3D with nothing to install", index=1),
     _t(".skill-card p", "From interface to API to database schema", index=2),
     _t(".skill-card p", "The languages and tools that get a build online", index=3),

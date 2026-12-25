@@ -2,7 +2,7 @@
 
 Personal portfolio of **Adithya Kumar** — AI & AR/VR engineer, 13× hackathon winner, CSE (AI & ML) undergraduate in Bengaluru.
 
-A Vite multi-page static site: one home page and seven project case studies, with a playful neo-brutalist design (thick ink borders, sticker badges, yellow highlights), scroll reveals, a scramble-typewriter headline, draggable stickers, filterable projects and awards, and a built-in resume viewer.
+A Vite multi-page static site: one home page and five project case studies, with a playful neo-brutalist design (thick ink borders, sticker badges, yellow highlights), scroll reveals, a scramble-typewriter headline, draggable stickers, filterable projects and awards, and a built-in resume viewer.
 
 ## Quick start
 
@@ -23,16 +23,14 @@ The site is fully static — `dist/` can be hosted on any static host (GitHub Pa
 | `/projects/vyapaar-ai` | Vyapaar AI — agentic AI business assistant for Indian SMEs |
 | `/projects/ar-bites` | AR Bites — WebAR restaurant menu |
 | `/projects/synthetic-sentinel` | Synthetic Sentinel — AI surveillance mission control |
-| `/projects/meditwin` | Digital Twin & AI Drug Analysis |
-| `/projects/predictive-traffic-density` | Predictive Traffic Density |
-| `/projects/ar-healthcare-training` | AR Healthcare Training |
-| `/projects/voice-authentication` | Voice-based Secure Authentication |
+| `/projects/ar-healthcare-training` | AR Healthcare Training — Unity/Vuforia CPR trainer |
+| `/projects/anveshak` | Anveshak — cybercrime prediction console (Smart India Hackathon 2026) |
 
 Clean URLs such as `/projects/vyapaar-ai` are rewritten to the matching `index.html` in dev and preview by `vite.config.js`.
 
 ## Tech
 
-- **Vite 8** in multi-page mode (`vite.config.js` declares all eight HTML inputs).
+- **Vite 8** in multi-page mode (`vite.config.js` declares all six HTML inputs).
 - **Vanilla JavaScript** — `src/main.js` holds the whole interaction layer: navigation and active pill, scroll progress, reveals, hero word entrance and role typewriter, draggable stickers, project filters and desktop hover preview, awards tabs, counters, timeline, resume modal, copy-email, IST clock, back-to-top, page transitions.
 - **Compiled Tailwind CSS bundle** plus the custom motion layer in `src/styles.css`.
 - **Lenis** for smooth scrolling and **Motion** for animation helpers.
@@ -42,7 +40,7 @@ Clean URLs such as `/projects/vyapaar-ai` are rewritten to the matching `index.h
 
 ```
 index.html                 Home page (generated, checked in)
-projects/<slug>/index.html Seven case-study pages (generated, checked in)
+projects/<slug>/index.html Five case-study pages (generated, checked in)
 src/main.js                Interaction layer
 src/styles.css             Design system + motion styles
 public/assets/images/      Project renders (<slug>-1600.webp / -800.webp) and portrait
