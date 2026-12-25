@@ -1,77 +1,82 @@
 # Adithya Kumar · Portfolio
 
-Personal portfolio of **Adithya Kumar** — AI & AR/VR engineer, 13× hackathon winner, CSE (AI & ML) undergraduate in Bengaluru.
+Personal portfolio for **Adithya Kumar**, a CSE (AI & ML) undergraduate in Bengaluru. This repository contains a static Vite site with a neo-brutalist visual system, a home page, and five project case-study pages covering AI, AR/VR, security, and web experiences.
 
-A Vite multi-page static site: one home page and five project case studies, with a playful neo-brutalist design (thick ink borders, sticker badges, yellow highlights), scroll reveals, a scramble-typewriter headline, draggable stickers, filterable projects and awards, and a built-in resume viewer.
+## Features
 
-## Quick start
+- Multi-page portfolio with home, projects, about, experience, awards, process, skills, and contact sections.
+- Five case studies: Vyapaar AI, AR Bites, Synthetic Sentinel, AR Healthcare Training, and Anveshak.
+- Scroll reveals, hero word/typewriter effects, draggable stickers, project filters, awards tabs, counters, timeline interactions, page transitions, and a back-to-top control.
+- Resume viewer, copy-email action, and an IST clock in the shared interaction layer.
+- Responsive project imagery and a self-hosted font bundle; no runtime third-party font requests.
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-npm run build      # static build → dist/
-npm run preview    # serve the production build on :3000
-```
+## Tech stack
 
-The site is fully static — `dist/` can be hosted on any static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages).
+- Vite 8 multi-page build
+- Vanilla JavaScript (ES modules)
+- CSS with the checked-in compiled utility styles and custom motion layer
+- [Lenis](https://github.com/darkroomengineering/lenis) for smooth scrolling
+- [Motion](https://motion.dev/) for animation helpers
+- Python 3 scripts for generating the checked-in HTML pages
 
 ## Pages
 
-| Route | Page |
+| Route | Description |
 | --- | --- |
-| `/` | Home — hero, projects, about, experience, awards, process, skills, contact |
-| `/projects/vyapaar-ai` | Vyapaar AI — agentic AI business assistant for Indian SMEs |
-| `/projects/ar-bites` | AR Bites — WebAR restaurant menu |
-| `/projects/synthetic-sentinel` | Synthetic Sentinel — AI surveillance mission control |
-| `/projects/ar-healthcare-training` | AR Healthcare Training — Unity/Vuforia CPR trainer |
-| `/projects/anveshak` | Anveshak — cybercrime prediction console (Smart India Hackathon 2026) |
+| `/` | Home page with portfolio sections and navigation |
+| `/projects/vyapaar-ai` | Agentic AI business assistant case study |
+| `/projects/ar-bites` | WebAR restaurant menu case study |
+| `/projects/synthetic-sentinel` | AI surveillance mission-control case study |
+| `/projects/ar-healthcare-training` | Unity/Vuforia CPR-training case study |
+| `/projects/anveshak` | Cybercrime prediction-console case study |
 
-Clean URLs such as `/projects/vyapaar-ai` are rewritten to the matching `index.html` in dev and preview by `vite.config.js`.
+Vite rewrites clean project URLs to the corresponding `projects/<slug>/index.html` files during development and preview.
 
-## Tech
+## Setup and usage
 
-- **Vite 8** in multi-page mode (`vite.config.js` declares all six HTML inputs).
-- **Vanilla JavaScript** — `src/main.js` holds the whole interaction layer: navigation and active pill, scroll progress, reveals, hero word entrance and role typewriter, draggable stickers, project filters and desktop hover preview, awards tabs, counters, timeline, resume modal, copy-email, IST clock, back-to-top, page transitions.
-- **Compiled Tailwind CSS bundle** plus the custom motion layer in `src/styles.css`.
-- **Lenis** for smooth scrolling and **Motion** for animation helpers.
-- **Self-hosted fonts** in `public/assets/fonts/` (Bricolage Grotesque, Plus Jakarta Sans, Caveat, Fira Code) — no third-party requests at runtime.
+Requirements: Node.js with npm. Python 3 is only needed if you regenerate page content.
+
+```bash
+npm install
+npm run dev       # development server at http://localhost:3000
+npm run build     # production output in dist/
+npm run preview   # preview the production build at http://localhost:3000
+```
+
+The built site is static and can be deployed to a static host such as GitHub Pages, Netlify, Vercel, or Cloudflare Pages.
 
 ## Project structure
 
-```
-index.html                 Home page (generated, checked in)
-projects/<slug>/index.html Five case-study pages (generated, checked in)
-src/main.js                Interaction layer
-src/styles.css             Design system + motion styles
-public/assets/images/      Project renders (<slug>-1600.webp / -800.webp) and portrait
-public/assets/fonts/       Self-hosted font subsets
-public/Adithya_Kumar_Resume.pdf
-public/manus-routes.json   Route list with page titles
-vite.config.js             MPA inputs and clean-URL rewrites
-scripts/generate_pages.py  Content pipeline that builds the HTML pages
-scripts/copy_overrides.py  Editorial copy for the home page and every case study
-architecture.md            How the site is put together
-requirements.md            Feature checklist
-```
-
-### How the pages are produced
-
-`index.html` and `projects/*/index.html` are generated by `scripts/generate_pages.py` from a captured reference layout plus the copy in `scripts/copy_overrides.py`. The generated HTML is committed, so you only need the scripts when changing copy or structure:
-
-```bash
-python3 scripts/generate_pages.py   # needs the reference captures (not in this repo)
-npm run build
+```text
+index.html                         Home page (generated and checked in)
+projects/<slug>/index.html         Five generated case-study pages
+src/main.js                        Shared interaction layer
+src/styles.css                     Design system and motion styles
+public/assets/images/              Project renders and portrait images
+public/assets/fonts/               Self-hosted font subsets
+public/Adithya_Kumar_Resume.pdf    Downloadable resume
+public/manus-routes.json           Route metadata
+scripts/generate_pages.py          HTML page generator
+scripts/copy_overrides.py          Editorial copy overrides
+vite.config.js                     MPA inputs and clean-URL middleware
+architecture.md                    Implementation notes
+requirements.md                    Feature checklist
 ```
 
-If you edit the HTML directly, skip the generator and run `npm run build`.
+## Images
 
-## Editing content
+The repository includes project renders and profile images under `public/assets/images/`. For example:
 
-- **Copy** — hero, section intros, about, experience bullets, skills, project taglines and Problem / Built / Challenges / Outcome text live in `scripts/copy_overrides.py`.
-- **Projects** — metadata (title, category, date label, blurb) is in `PROJECT_META` in `scripts/generate_pages.py`; card order follows the same dictionary.
-- **Images** — replace the files in `public/assets/images/` (1600×1000 and 800×500 WebP per project).
-- **Awards** — 13 podium finishes (5 firsts, 6 seconds, 2 thirds) plus one Top-5 finalist; prize money appears on the three podium trophies only.
+![Vyapaar AI project render](public/assets/images/vyapaar-ai-800.webp)
+
+## Editing and generation
+
+Copy and project metadata live in `scripts/copy_overrides.py` and `scripts/generate_pages.py`. The generated HTML is committed, so normal visitors and builds do not need the generator. Running `python3 scripts/generate_pages.py` requires the reference captures expected by that script; editing the checked-in HTML directly is also supported, followed by `npm run build`.
+
+## Status and limitations
+
+This is a polished static portfolio presentation, not the source implementation of the showcased AI, AR/VR, or security products. The case studies and interactions are represented by checked-in HTML, CSS, JavaScript, and imagery; those underlying product backends and model pipelines are not included in this repository. The site has been validated with `npm run build`.
 
 ## Credits
 
-Designed and built for Adithya Kumar. Fonts are licensed under the SIL Open Font License; icons from Lucide.
+Designed and built for Adithya Kumar. Fonts are licensed under the SIL Open Font License; icons are from Lucide.
