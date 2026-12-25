@@ -832,19 +832,11 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     if set_counters != 2:
         raise RuntimeError(f"Expected 2 about counters, hooked {set_counters}")
 
+    # The roadmap timeline under the About note is no longer shown.
     timeline_wrapper = next((c for c in about.find_all("div", recursive=False) if has_cls(c, "mt-14")), None)
     if timeline_wrapper is None:
         raise RuntimeError("About timeline wrapper not found")
-    reveal(timeline_wrapper, y=40, dur=0.8, fade=0.6)
-    scroller = find_cls(timeline_wrapper, "overflow-x-auto")
-    if scroller is None:
-        raise RuntimeError("About timeline scroller not found")
-    add_cls(scroller, "timeline-scroller")
-    for index, card in enumerate(scroller.find_all("div", recursive=False)):
-        rotation = -1.0 if index % 2 == 0 else 1.0
-        rest = -0.5 if index % 2 == 0 else 0.5
-        reveal(card, x=30, rot=rotation, rest=rest, delay=index * 100, dur=0.8, fade=0.55)
-        add_cls(card, "timeline-card")
+    timeline_wrapper.decompose()
 
     # --- Experience --------------------------------------------------------
     exp_list = find_cls(experience, "relative", "pl-6", "space-y-12")
@@ -963,6 +955,26 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     if awards_grid is None:
         raise RuntimeError("Awards grid not found")
     awards_grid["id"] = "awards-grid"
+    # Cards hug their content (no stretched empty space) and use larger type so
+    # the award name and college read as the focus of each card.
+    add_cls(awards_grid, "items-start")
+    for card in awards_grid.find_all("article", recursive=False):
+        title = card.find("h4")
+        if title is not None:
+            title["class"] = ["text-lg" if c == "text-base" else c for c in (title.get("class") or [])]
+        for para in card.find_all("p"):
+            classes = para.get("class") or []
+            if "text-[11px]" in classes:
+                para["class"] = [
+                    "text-xs" if c == "text-[11px]" else ("items-start" if c == "items-center" else c)
+                    for c in classes
+                ]
+        for span in card.find_all("span"):
+            if "truncate" in (span.get("class") or []):
+                span["class"] = ["whitespace-normal" if c == "truncate" else c for c in span["class"]]
+        icon = next((d for d in card.find_all("div") if has_cls(d, "w-11", "h-11")), None)
+        if icon is not None:
+            icon["class"] = [{"w-11": "w-12", "h-11": "h-12"}.get(c, c) for c in (icon.get("class") or [])]
     # Prize money is shown on the three podium trophies only; the award cards
     # carry the place and event without rupee badges, and footer rows that are
     # left empty are dropped.

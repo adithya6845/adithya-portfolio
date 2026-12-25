@@ -141,26 +141,6 @@ HOME_COPY: list[dict] = [
         "I take these builds to hackathons and came home with thirteen wins in one season — five first places, including Tech Avishkar 3.0 and Build Bengaluru 2.0, plus a Top 5 finish at the Databricks Campus Hackathon. I'm looking for internships where I can keep building AI and AR/VR products.",
         index=3,
     ),
-    _t(
-        ".timeline-card p",
-        "Specialising in AI & ML with a focus on computer vision, AR/VR and applied full-stack engineering.",
-        index=0,
-    ),
-    _t(
-        ".timeline-card p",
-        "Five first places, six seconds and two thirds in one season, including Tech Avishkar 3.0 and Build Bengaluru 2.0 — plus a Databricks Top 5.",
-        index=1,
-    ),
-    _t(
-        ".timeline-card p",
-        "Remote, Jan–May 2026. Shipped production features across the stack: React front ends, Node.js APIs, database design and third-party integrations.",
-        index=2,
-    ),
-    _t(
-        ".timeline-card p",
-        "Vyapaar AI, AR Bites, Synthetic Sentinel, MediTwin and TrafficIQ — products taken from idea to working demo.",
-        index=3,
-    ),
     # Experience section
     _t(
         "#experience .section-heading p",

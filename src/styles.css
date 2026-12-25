@@ -570,3 +570,8 @@ html:not(.js) .hl-sweep {
     clip-path: none !important;
   }
 }
+
+/* Award cards: long titles stay clear of the corner ribbon; college names wrap. */
+#awards-grid article > div.flex > div.min-w-0 {
+  padding-right: 5.5rem;
+}
