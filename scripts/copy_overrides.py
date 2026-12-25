@@ -55,7 +55,7 @@ PROJECTS: dict[str, dict[str, str]] = {
     "meditwin": {
         "tagline": "AI digital twin that simulates patient health over time and flags drug-drug interactions.",
         "problem": "Heart disease and diabetes build quietly over years, and a ten-minute check-up rarely shows a patient how everyday habits shape the next decade. Clinicians have the numbers but no simple way to show what changing today would actually do — or whether a new prescription conflicts with what the patient already takes.",
-        "built": "A patient digital twin that projects health metrics forward from today's vitals and lifestyle, checks every medication combination for drug-drug interactions, and turns both into a personalised treatment plan. Move the sliders for steps, salt, sleep or smoking and the risk curve redraws live.",
+        "built": "A patient digital twin that projects health metrics forward from today's vitals and lifestyle, checks every medication combination for drug-drug interactions, and turns both into a personalised treatment plan. Flask and PostgreSQL sit underneath; move the sliders for steps, salt, sleep or smoking and the risk curve redraws live.",
         "card_result": "",
         "challenges": "Making predictions feel instant while the sliders move, explaining a model's output in language a patient can act on, and structuring the Flask API so the models can be retrained without rewriting the front end.",
         "outcome": "A digital-twin dashboard that turns “what if I changed this?” into a visible risk curve, a flagged interaction list and a short, actionable plan.",
@@ -63,7 +63,7 @@ PROJECTS: dict[str, dict[str, str]] = {
     "predictive-traffic-density": {
         "tagline": "LSTM forecasting of live traffic congestion on a real-time Bengaluru map.",
         "problem": "Traffic data is recorded, but drivers see it too late. A map that shows congestion as it is now doesn't help anyone decide whether to leave — people need to know how bad the road will be 15 to 30 minutes from now.",
-        "built": "An LSTM time-series model trained on historical road-sensor readings learns each road's daily and weekly rhythm. An async FastAPI backend serves next-30-minute forecasts, and a React and Leaflet.js dashboard paints every segment green, amber or red before the jam forms.",
+        "built": "An LSTM time-series model trained on historical road-sensor readings learns each road's daily and weekly rhythm. An async FastAPI backend serves next-30-minute forecasts, Firebase ingests the live sensor readings, and a React and Leaflet.js dashboard paints every segment green, amber or red before the jam forms.",
         "card_result": "",
         "challenges": "Handling noisy, missing sensor readings, keeping inference fast enough for a live map, and shaping sequences that capture both rush-hour spikes and quiet weekends.",
         "outcome": "A deployed dashboard at ptds-jade.vercel.app that shows not just where traffic is — but where it is about to be.",
@@ -71,7 +71,7 @@ PROJECTS: dict[str, dict[str, str]] = {
     "ar-healthcare-training": {
         "tagline": "AR first-aid and CPR training simulator — guided hand placement, depth and rhythm in 3D.",
         "problem": "Most people have never done a chest compression, and a classroom video doesn't prepare you for the moment. You learn CPR by doing the steps on something — with the guidance right where you are looking.",
-        "built": "Point your phone at a mannequin and the app overlays a 3D heart, hand placement, compression depth and rhythm, walking you through all six steps. Built in Unity with Vuforia image-target tracking, models from Blender, and a C# state machine driving timers and feedback.",
+        "built": "Point your phone at a mannequin and the app overlays a 3D heart, hand placement, compression depth and rhythm, walking you through all six steps. Built in Unity with Vuforia image-target tracking, models from Blender, and a C# state machine driving timers and feedback. Runs on ARCore and ARKit phones.",
         "card_result": "",
         "challenges": "Keeping AR tracking stable on a flat mannequin, keeping the 3D heart and hand models light enough for phones, and designing feedback that teaches correct rhythm without overwhelming a first-time learner.",
         "outcome": "A working AR training tool that lets anyone rehearse life-saving CPR, guided by 3D visuals, before they ever have to do it for real.",
@@ -79,7 +79,7 @@ PROJECTS: dict[str, dict[str, str]] = {
     "phishing-email-classifier": {
         "tagline": "An NLP security filter that judges an email by its wording and links, not just its sender.",
         "problem": "Phishing is still the easiest way into a company. The dangerous emails are the convincing ones — a slightly wrong domain, an urgent deadline, a familiar invoice — and busy people and keyword filters fall for them every day.",
-        "built": "A screening layer that reads an email the way an analyst would: who really sent it, whether SPF, DKIM and DMARC pass, which links it pushes you to, and how it pressures you. Raw MIME is parsed into text and URL features, classified by a scikit-learn model, and each verdict is explained from the feature weights behind it.",
+        "built": "A screening layer that reads an email the way an analyst would: who really sent it, whether SPF, DKIM and DMARC pass, which links it pushes you to, and how it pressures you. Raw MIME is parsed into text and URL features, classified by a scikit-learn model trained on labelled phishing and legitimate email, and evaluated on a held-out split. Each verdict is explained from the feature weights behind it.",
         "card_result": "",
         "challenges": "Catching subtle social-engineering language without flagging real business email, keeping recall high on lookalike domains, and making the verdict explainable enough for a security team to act on quickly.",
         "outcome": "An explainable phishing filter that shows its work — verdict, confidence and exactly which red flags triggered it.",
@@ -87,7 +87,7 @@ PROJECTS: dict[str, dict[str, str]] = {
     "voice-authentication": {
         "tagline": "Passwordless sign-in that verifies who you are from the sound of your voice.",
         "problem": "Passwords get forgotten, reused and phished. Your voice is something you already carry everywhere — but using it as a key only works if the system can tell you apart from a recording of you.",
-        "built": "Enrol your voice once and every later login is matched against your speaker profile. Audio is cleaned, converted into MFCCs and mel-spectrograms, and compared by cosine similarity; wrong speakers and replayed recordings are rejected and written to an audit log.",
+        "built": "Enrol your voice once and every later login is matched against your speaker profile. Audio is cleaned, converted into MFCCs and mel-spectrograms, and compared by cosine similarity; wrong speakers and replayed recordings are rejected, and every attempt is written to an audit log with its score and device.",
         "card_result": "",
         "challenges": "Keeping verification reliable across different microphones, background noise and natural variation in a person's voice, while still rejecting recordings that try to impersonate an enrolled user.",
         "outcome": "A working passwordless voice login with speaker verification, replay protection and a full audit trail.",
@@ -95,7 +95,7 @@ PROJECTS: dict[str, dict[str, str]] = {
     "employee-inventory": {
         "tagline": "Asset tracking that remembers who has which laptop, when it is due and what came back damaged.",
         "problem": "Laptops, monitors and phones disappear in companies not because they are stolen, but because nobody knows who has what. Assignments live in spreadsheets, returns are forgotten, and damage has no proof.",
-        "built": "An internal asset operations platform that follows every device through its whole life — assigned, reassigned, returned, damaged, in repair. Every change is written as an event, so history is never overwritten; damage reports carry photo evidence, and admins get one dashboard with overdue returns called out.",
+        "built": "An internal asset operations platform that follows every device through its whole life — assigned, reassigned, returned, damaged, in repair. Every change is written as an event, so history is never overwritten; damage reports carry photo evidence, role-based access separates admins, managers and staff, and overdue returns are called out on one dashboard.",
         "card_result": "",
         "challenges": "Modelling an asset lifecycle that stays accurate across reassignment, returns and damage without overwriting history, and keeping the interface fast as the register grows.",
         "outcome": "A deployable asset-management platform — live on Vercel — where every device has an owner and an audit trail.",
