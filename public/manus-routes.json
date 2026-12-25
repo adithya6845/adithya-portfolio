@@ -1,9 +1,12 @@
 {
   "routes": [
-    { "path": "/", "title": "Nanda Gopal D · Portfolio" },
-    { "path": "/projects/lumora", "title": "Lumora · Case Study" },
-    { "path": "/projects/sentinal-sre", "title": "Sentinal-SRE · Case Study" },
-    { "path": "/projects/orchestrix", "title": "Orchestrix · Case Study" },
-    { "path": "/projects/vision-transformer", "title": "Vision Transformer · Case Study" }
+    { "path": "/", "title": "Adithya Kumar · AI & AR/VR Engineer · Portfolio" },
+    { "path": "/projects/vyapaar-ai", "title": "Vyapaar AI · Case Study" },
+    { "path": "/projects/ar-bites", "title": "AR Bites · Case Study" },
+    { "path": "/projects/synthetic-sentinel", "title": "Synthetic Sentinel · Case Study" },
+    { "path": "/projects/meditwin", "title": "MediTwin · Case Study" },
+    { "path": "/projects/phishing-email-classifier", "title": "Phishing Email Classifier · Case Study" },
+    { "path": "/projects/voice-authentication", "title": "Voice-Based Secure Authentication · Case Study" },
+    { "path": "/projects/employee-inventory", "title": "Employee Inventory Management · Case Study" }
   ]
 }

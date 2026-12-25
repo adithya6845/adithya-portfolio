@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Build clean, static HTML documents from the reference portfolio capture.
+"""Build clean, static HTML documents from the Adithya Kumar portfolio capture.
 
-The reference was rendered in Chromium and saved locally. This script keeps the
-authored markup and compiled utility classes, removes framework hydration
-artifacts, points images at local optimized assets, and adds animation hooks
-consumed by src/main.js.
+The reference was rendered in Chromium and saved locally (/home/ubuntu/adithya-ref).
+This script keeps the authored markup and compiled utility classes, removes
+framework hydration artifacts, points images at local optimized assets, and adds
+animation hooks consumed by src/main.js.
+
+Copy polish lives in scripts/copy_overrides.py and is applied after each
+document is serialized (with assertions, so a missed replacement fails the build).
 """
 
 from __future__ import annotations
@@ -16,62 +19,94 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup, Comment, Tag
 
-REF = Path("/home/ubuntu/ref")
-OUT = Path("/home/ubuntu/nandafolio")
-SITE = "https://portfolio-lyart-mu-liko7gekqn.vercel.app"
+from copy_overrides import HOME_COPY, PROJECT_COPY, apply_copy
 
+REF = Path("/home/ubuntu/adithya-ref")
+OUT = Path("/home/ubuntu/nandafolio")
+SITE = ""  # No canonical host: the site is published on a platform URL.
+PERSON = "Adithya Kumar"
+LINKEDIN = "https://www.linkedin.com/in/adithya-kumar-616273346/"
+
+# Order matters: it drives the home page card order, filter counts and the
+# prev/next chain on case-study pages.
 PROJECT_META = {
-    "lumora": {
-        "title": "Lumora",
+    "vyapaar-ai": {
+        "title": "Vyapaar AI",
         "category": "Flagship",
-        "date": "Deployed",
-        "image": "lumora",
-        "color": "tomato",
+        "date": "Voice AI",
+        "blurb": "Voice-first AI CFO for Indian SMEs — three voice agents that run collections, suppliers and pricing.",
     },
-    "sentinal-sre": {
-        "title": "Sentinal-SRE",
+    "ar-bites": {
+        "title": "AR Bites",
         "category": "Flagship",
-        "date": "Agentic AI",
-        "image": "Sentinal-sre",
-        "color": "yellow",
+        "date": "WebAR",
+        "blurb": "WebAR restaurant menu — place a life-size 3D dish on your table straight from the browser.",
     },
-    "orchestrix": {
-        "title": "Orchestrix",
-        "category": "Agentic & Backend",
-        "date": "Backend",
-        "image": "orchestrix",
-        "color": "green",
+    "synthetic-sentinel": {
+        "title": "Synthetic Sentinel",
+        "category": "Flagship",
+        "date": "Computer Vision",
+        "blurb": "AI surveillance mission control with natural-language threat queries over live CCTV.",
     },
-    "vision-transformer": {
-        "title": "Vision Transformer",
-        "category": "Deep Learning",
-        "date": "Paper replication",
-        "image": "vision-transformer",
-        "color": "blue",
+    "meditwin": {
+        "title": "MediTwin",
+        "category": "AI & Vision",
+        "date": "Digital Twin",
+        "blurb": "Patient digital twin that simulates cardiovascular and diabetes risk from everyday vitals.",
+    },
+    "phishing-email-classifier": {
+        "title": "Phishing Email Classifier",
+        "category": "Security",
+        "date": "NLP Security",
+        "blurb": "NLP security filter that reads an email's language and links before you click.",
+    },
+    "voice-authentication": {
+        "title": "Voice-Based Secure Authentication",
+        "category": "Security",
+        "date": "Voice Biometrics",
+        "blurb": "Passwordless identity that verifies who you are from your voice.",
+    },
+    "employee-inventory": {
+        "title": "Employee Inventory Management",
+        "category": "Full-stack",
+        "date": "Full-stack",
+        "blurb": "Full-stack asset operations for tracking company equipment end to end.",
     },
 }
 
 SLUGS = list(PROJECT_META)
+IMAGE_STEMS = set(SLUGS)
+# The reference site's original filenames map onto our slugs.
+IMAGE_ALIASES = {
+    "phishing-classifier": "phishing-email-classifier",
+    "voice-auth": "voice-authentication",
+}
 
 RESUME_VERSIONS = {
-    "sde": {
-        "label": "SDE / Backend",
-        "title": "Nanda_Gopal_D_SDE_Resume.pdf",
-        "file": "/Nanda_Gopal_D_SDE_Resume.pdf",
-    },
-    "aiml": {
-        "label": "AI / ML",
-        "title": "Nanda_Gopal_D_AIML_Resume.pdf",
-        "file": "/Nanda_Gopal_D_AIML_Resume.pdf",
+    "main": {
+        "label": "AI · AR/VR · Software",
+        "title": "Adithya_Kumar_Resume.pdf",
+        "file": "/Adithya_Kumar_Resume.pdf",
     },
 }
 
 FILTERS = {
-    "All Projects (4)": "all",
-    "★ Flagships (2)": "Flagship",
-    "🤖 Agentic & Backend": "Agentic & Backend",
-    "🧠 Deep Learning": "Deep Learning",
+    "All Projects (7)": "all",
+    "★ Flagships (3)": "Flagship",
+    "🧠 AI & Vision": "AI & Vision",
+    "🕶️ AR/VR": "AR/VR",
+    "🔌 Full-stack": "Full-stack",
+    "🔐 Security": "Security",
 }
+
+AWARD_TABS = {
+    "🏆 All (12)": "all",
+    "🥇 First (4)": "first",
+    "🥈 Second (6)": "second",
+    "🥉 Third (2)": "third",
+}
+
+AWARD_PLACES = {"1st": "first", "2nd": "second", "3rd": "third"}
 
 ICON_MENU = (
     '<svg data-menu-icon="open" aria-hidden="true" class="lucide lucide-menu w-5 h-5" '
@@ -135,17 +170,21 @@ def remove_comments(root: Tag) -> None:
         node.extract()
 
 
+RUNTIME_ATTRS = {
+    "data-nimg",
+    "data-reactroot",
+    "data-precedence",
+    "data-loc",
+    "jsaction",
+    "jscontroller",
+    "data-ved",
+}
+
+
 def strip_runtime_attrs(root: Tag) -> None:
     for el in root.find_all(True):
         for attr in list(el.attrs):
-            if attr.startswith("on") or attr in {
-                "data-nimg",
-                "data-reactroot",
-                "data-precedence",
-                "jsaction",
-                "jscontroller",
-                "data-ved",
-            }:
+            if attr.startswith("on") or attr in RUNTIME_ATTRS:
                 del el[attr]
 
 
@@ -156,11 +195,6 @@ def parse_style(style: str) -> dict[str, str]:
             key, value = part.split(":", 1)
             result[key.strip()] = value.strip()
     return result
-
-
-def rotation_from_style(style: str) -> float | None:
-    match = re.search(r"rotate\((-?[\d.]+)deg\)", style or "")
-    return float(match.group(1)) if match else None
 
 
 def reveal(
@@ -206,7 +240,6 @@ def local_image_from_src(src: str) -> str:
 
 def optimize_img(img: Tag, *, eager: bool = False, sizes: str | None = None) -> None:
     original = local_image_from_src(img.get("src", ""))
-    style = img.get("style") or ""
     img.attrs.pop("style", None)
     for attr in ("srcset", "data-nimg"):
         img.attrs.pop(attr, None)
@@ -214,21 +247,26 @@ def optimize_img(img: Tag, *, eager: bool = False, sizes: str | None = None) -> 
     if "profile" in original:
         img["src"] = "/assets/images/profile-640.jpeg"
         img["srcset"] = (
-            "/assets/images/profile-640.jpeg 640w, /assets/images/profile.jpeg 1122w"
+            "/assets/images/profile-640.jpeg 640w, /assets/images/profile.jpeg 920w"
         )
-        img["width"] = "1122"
-        img["height"] = "1402"
+        img["width"] = "920"
+        img["height"] = "920"
+        if sizes:
+            img["sizes"] = sizes
     else:
         stem = Path(original).stem
-        if stem not in {m["image"] for m in PROJECT_META.values()}:
-            stem = "lumora"
+        stem = IMAGE_ALIASES.get(stem, stem)
+        if stem not in IMAGE_STEMS:
+            raise RuntimeError(f"Unknown project image: {original}")
         img["src"] = f"/assets/images/{stem}-1600.webp"
         img["srcset"] = (
             f"/assets/images/{stem}-800.webp 800w, /assets/images/{stem}-1600.webp 1600w"
         )
+        img["width"] = "1600"
+        img["height"] = "1000"
+        if sizes:
+            img["sizes"] = sizes
 
-    if sizes:
-        img["sizes"] = sizes
     if eager:
         img["loading"] = "eager"
         img["fetchpriority"] = "high"
@@ -243,43 +281,38 @@ def optimize_img(img: Tag, *, eager: bool = False, sizes: str | None = None) -> 
 # ---------------------------------------------------------------------------
 
 
-def build_header(home_soup: BeautifulSoup, *, is_home: bool) -> Tag:
+def build_header(home_soup: BeautifulSoup) -> Tag:
     header = copy.copy(home_soup.find("header"))
     header = BeautifulSoup(str(header), "html.parser").find("header")
     remove_comments(header)
     strip_runtime_attrs(header)
+    for el in header.find_all(True):
+        el.attrs.pop("style", None)
     header["id"] = "site-header"
 
     nav = header.find("nav")
-    nav.attrs.pop("style", None)
     nav["id"] = "site-nav"
     nav["data-hero"] = "nav"
 
     nav_links = find_cls(nav, "hidden", "md:flex")
-    if nav_links:
-        nav_links["id"] = "nav-links"
-        add_cls(nav_links, "relative")
-        for anchor in nav_links.find_all("a", href=True):
-            href = anchor.get("href", "")
-            section = href.split("#", 1)[1] if "#" in href else ""
-            add_cls(anchor, "nav-link")
-            if section:
-                anchor["data-nav-section"] = section
-        pill = find_cls(nav_links, "absolute", "inset-0")
-        if pill:
-            pill.extract()
-            pill.attrs.pop("style", None)
-            pill["id"] = "nav-pill"
-            add_cls(pill, "nav-pill")
-            nav_links.append(pill)
-        else:
-            pill = BeautifulSoup(
-                '<div id="nav-pill" class="nav-pill absolute inset-0 bg-[#fde047] '
-                'border-2 border-[#18181b] rounded-lg shadow-[2px_2px_0px_#18181b] '
-                'z-0 pointer-events-none"></div>',
-                "html.parser",
-            )
-            nav_links.append(pill)
+    if nav_links is None:
+        raise RuntimeError("Desktop nav links not found")
+    nav_links["id"] = "nav-links"
+    add_cls(nav_links, "relative")
+    for anchor in nav_links.find_all("a", href=True):
+        href = anchor.get("href", "")
+        section = href.split("#", 1)[1] if "#" in href else ""
+        add_cls(anchor, "nav-link")
+        if section:
+            anchor["data-nav-section"] = section
+    pill = find_cls(nav_links, "absolute", "inset-0")
+    if pill is None:
+        raise RuntimeError("Nav pill not found")
+    pill.extract()
+    pill.attrs.pop("style", None)
+    pill["id"] = "nav-pill"
+    add_cls(pill, "nav-pill")
+    nav_links.append(pill)
 
     # Resume button (the only button with "Resume" text).
     for button in header.find_all("button"):
@@ -290,22 +323,22 @@ def build_header(home_soup: BeautifulSoup, *, is_home: bool) -> Tag:
 
     # Mobile menu toggle.
     toggle = header.find("button", attrs={"aria-label": "Toggle navigation menu"})
-    if toggle:
-        toggle["id"] = "menu-toggle"
-        toggle["aria-controls"] = "mobile-menu"
-        toggle["aria-expanded"] = "false"
-        toggle.clear()
-        for child in fragment(ICON_MENU + ICON_X):
-            toggle.append(child)
+    if toggle is None:
+        raise RuntimeError("Mobile menu toggle not found")
+    toggle["id"] = "menu-toggle"
+    toggle["aria-controls"] = "mobile-menu"
+    toggle["aria-expanded"] = "false"
+    toggle.clear()
+    for child in fragment(ICON_MENU + ICON_X):
+        toggle.append(child)
 
     # Mobile directory from the captured open state.
-    menu_source = BeautifulSoup((REF / "mobile-menu.html").read_text(), "html.parser")
-    panel = next(
-        el
-        for el in menu_source.find_all("div")
-        if has_cls(el, "md:hidden", "mt-2")
-    )
-    panel.attrs.pop("style", None)
+    menu_source = BeautifulSoup((REF / "mobilemenu.fragment.html").read_text(), "html.parser")
+    panel = next(el for el in menu_source.find_all("div") if has_cls(el, "md:hidden", "mt-2"))
+    remove_comments(panel)
+    strip_runtime_attrs(panel)
+    for el in panel.find_all(True):
+        el.attrs.pop("style", None)
     panel["id"] = "mobile-menu"
     panel["hidden"] = ""
     panel["aria-hidden"] = "true"
@@ -327,8 +360,8 @@ def build_footer(home_soup: BeautifulSoup) -> Tag:
 
 
 def build_resume_modal() -> Tag:
-    soup = BeautifulSoup((REF / "resume-modal.html").read_text(), "html.parser")
-    modal = soup.find("div", class_="fixed")
+    soup = BeautifulSoup((REF / "modal.fragment.html").read_text(), "html.parser")
+    modal = next(el for el in soup.find_all("div") if has_cls(el, "fixed", "inset-0"))
     remove_comments(modal)
     strip_runtime_attrs(modal)
     modal["id"] = "resume-modal"
@@ -349,21 +382,23 @@ def build_resume_modal() -> Tag:
     title = panel.find("h2")
     title["id"] = "resume-title"
     title_text = title.parent
-    if title_text:
-        title_text["id"] = "resume-title-text"
-    title_block = title_text.parent if title_text else None
-    if title_block:
-        title_block["id"] = "resume-title-block"
+    title_text["id"] = "resume-title-text"
+    title_block = title_text.parent
+    if title_block is None:
+        raise RuntimeError("Modal title block not found")
+    title_block["id"] = "resume-title-block"
     subtitle = title.find_next_sibling("p")
     if subtitle:
         add_cls(subtitle, "resume-subtitle")
 
-    header = title_block.parent if title_block else None
-    if header:
-        header["id"] = "resume-header"
-    actions = title_block.find_next_sibling() if title_block else None
-    if actions:
-        add_cls(actions, "resume-actions")
+    header = title_block.parent
+    if header is None:
+        raise RuntimeError("Modal header not found")
+    header["id"] = "resume-header"
+    actions = title_block.find_next_sibling()
+    if actions is None:
+        raise RuntimeError("Modal actions not found")
+    add_cls(actions, "resume-actions")
 
     top_links = panel.find_all("a", href=True, limit=2)
     for link in top_links:
@@ -371,30 +406,32 @@ def build_resume_modal() -> Tag:
             link["id"] = "resume-open"
             # The reference hides "Open Full PDF" below the sm breakpoint.
             for cls in ("hidden", "sm:inline-flex"):
-                if cls not in link.get("class", []):
-                    add_cls(link, cls)
+                add_cls(link, cls)
         elif link.has_attr("download"):
             link["id"] = "resume-download"
 
     close = panel.find("button", attrs={"aria-label": "Close modal"})
-    if close:
-        close["id"] = "resume-close"
+    if close is None:
+        raise RuntimeError("Modal close button not found")
+    close["id"] = "resume-close"
 
-    tabs = [b for b in panel.find_all("button") if text_of(b) in {"SDE / Backend", "AI / ML"}]
-    for button in tabs:
-        button["data-resume-tab"] = "sde" if "SDE" in text_of(button) else "aiml"
+    tabs = [b for b in panel.find_all("button") if text_of(b) in {v["label"] for v in RESUME_VERSIONS.values()}]
+    if len(tabs) != 1:
+        raise RuntimeError(f"Expected one resume version pill, found {len(tabs)}")
+    tabs[0]["data-resume-tab"] = "main"
 
     obj = panel.find("object")
-    if obj:
-        obj["id"] = "resume-object"
-        fallback_title = obj.find("h3")
-        if fallback_title:
-            add_cls(fallback_title, "resume-fallback-title")
-        fallback_links = obj.find_all("a", href=True)
-        if fallback_links:
-            add_cls(fallback_links[0], "resume-fallback-open")
-            if len(fallback_links) > 1:
-                add_cls(fallback_links[1], "resume-fallback-download")
+    if obj is None:
+        raise RuntimeError("Modal object not found")
+    obj["id"] = "resume-object"
+    fallback_title = obj.find("h3")
+    if fallback_title:
+        add_cls(fallback_title, "resume-fallback-title")
+    fallback_links = obj.find_all("a", href=True)
+    if fallback_links:
+        add_cls(fallback_links[0], "resume-fallback-open")
+        if len(fallback_links) > 1:
+            add_cls(fallback_links[1], "resume-fallback-download")
 
     return modal
 
@@ -410,7 +447,7 @@ def overlay_markup() -> str:
 <div id="project-preview" class="fixed left-0 top-0 z-50 hidden md:block w-52 p-2.5 bg-white border-2 border-[#18181b] rounded-xl shadow-[8px_8px_0px_#18181b] pointer-events-none opacity-0" aria-hidden="true">
   <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-4 bg-[#fef08a] border border-[#18181b]/30 -rotate-2 z-10"></div>
   <div class="relative aspect-[16/10] w-full rounded-lg overflow-hidden border border-[#18181b]/20 bg-stone-100 mb-1.5">
-    <img id="preview-image" alt="" class="absolute inset-0 w-full h-full object-cover object-top" loading="lazy" decoding="async" width="1600" height="900">
+    <img id="preview-image" alt="" class="absolute inset-0 w-full h-full object-cover object-top" loading="lazy" decoding="async" width="1600" height="1000">
   </div>
   <div id="preview-title" class="text-xs font-display font-black text-[#18181b] truncate"></div>
   <div id="preview-meta" class="text-[10px] font-mono font-bold text-[#ef4444] uppercase tracking-wider"></div>
@@ -439,8 +476,9 @@ def document(
     footer: Tag,
     modal: Tag,
     extra_class: str = "",
+    og_image: str = "/assets/images/profile.jpeg",
 ) -> str:
-    canonical = f"{SITE}{path}"
+    canonical_tag = f'\n  <link rel="canonical" href="{SITE}{path}">' if SITE else ""
     return f"""<!doctype html>
 <html lang="en" class="bricolage_grotesque_1b97ba4b-module__NjNj1a__variable plus_jakarta_sans_6cbc0d5f-module__dx4leq__variable caveat_bb0912cd-module__pHsbua__variable fira_code_adb9fa0c-module__Bkfmkq__variable">
 <head>
@@ -450,19 +488,19 @@ def document(
   <meta name="description" content="{description}">
   <meta name="theme-color" content="#faf7ee">
   <meta name="color-scheme" content="light">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="{canonical}">
+  <meta name="robots" content="index, follow">{canonical_tag}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/icon.png">
   <link rel="apple-touch-icon" href="/apple-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
-  <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="/assets/images/profile.jpeg">
+  <meta property="og:image" content="{og_image}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{title}">
   <meta name="twitter:description" content="{description}">
-  <link rel="preload" as="image" href="/assets/images/profile-640.jpeg" imagesrcset="/assets/images/profile-640.jpeg 640w, /assets/images/profile.jpeg 1122w" imagesizes="(max-width: 1024px) 288px, 352px" type="image/jpeg">
+  <meta name="twitter:image" content="{og_image}">
+  <link rel="preload" as="image" href="/assets/images/profile-640.jpeg" imagesrcset="/assets/images/profile-640.jpeg 640w, /assets/images/profile.jpeg 920w" imagesizes="(max-width: 1024px) 288px, 352px" type="image/jpeg">
   <script>document.documentElement.classList.add('js');</script>
   <script type="module" src="/src/main.js"></script>
 </head>
@@ -490,59 +528,69 @@ def document(
 
 def prepare_hero(hero: Tag) -> None:
     badge = next(
-        (el for el in hero.find_all("div") if text_of(el).startswith("Open to paid internships") and "inline-flex" in (el.get("class") or [])),
+        (
+            el
+            for el in hero.find_all("div")
+            if text_of(el).startswith("Open to internships") and "inline-flex" in (el.get("class") or [])
+        ),
         None,
     )
-    if badge:
-        badge["data-hero"] = "badge"
-        badge.attrs.pop("style", None)
+    if badge is None:
+        raise RuntimeError("Hero badge not found")
+    badge["data-hero"] = "badge"
+    badge.attrs.pop("style", None)
 
     note_candidates = [el for el in hero.find_all("div") if "hey there!" in text_of(el)]
     note = min(note_candidates, key=lambda el: len(text_of(el)), default=None)
-    if note:
-        note["data-hero"] = "note"
-        note.attrs.pop("style", None)
-        svg = note.find("svg")
-        if svg:
-            path = svg.find("path")
-            if path:
-                add_cls(path, "hero-arrow-path")
+    if note is None:
+        raise RuntimeError("Hero note not found")
+    note["data-hero"] = "note"
+    note.attrs.pop("style", None)
+    svg = note.find("svg")
+    if svg and svg.find("path"):
+        add_cls(svg.find("path"), "hero-arrow-path")
 
     h1 = hero.find("h1")
+    if h1 is None:
+        raise RuntimeError("Hero heading not found")
     words = [s for s in h1.find_all("span", recursive=False)]
+    if len(words) < 8:
+        raise RuntimeError(f"Hero heading spans unexpected: {len(words)}")
     for index, word in enumerate(words):
         word["data-hero"] = "word"
         word["data-index"] = str(index)
         word["style"] = f"--enter-rot:{'-6' if index % 2 == 0 else '6'}deg"
     underline = h1.find("svg")
-    if underline:
-        path = underline.find("path")
-        if path:
-            add_cls(path, "hero-underline-path")
+    if underline and underline.find("path"):
+        add_cls(underline.find("path"), "hero-underline-path")
 
     role_row = find_cls(hero, "flex", "items-center", "gap-2", "text-base")
-    if role_row:
-        role_row["data-hero"] = "role"
-        role_row.attrs.pop("style", None)
-        typed = find_cls(role_row, "font-mono", "font-bold", "tracking-tight")
-        if typed:
-            typed.clear()
-            typed.append(BeautifulSoup('<span class="type-text"></span>', "html.parser").span)
-            typed.append(BeautifulSoup('<span class="type-cursor" aria-hidden="true">_</span>', "html.parser").span)
+    if role_row is None:
+        raise RuntimeError("Hero role row not found")
+    role_row["data-hero"] = "role"
+    role_row.attrs.pop("style", None)
+    typed = find_cls(role_row, "font-mono", "font-bold", "tracking-tight")
+    if typed is None:
+        raise RuntimeError("Hero typed span not found")
+    typed.clear()
+    typed.append(BeautifulSoup('<span class="type-text"></span>', "html.parser").span)
+    typed.append(BeautifulSoup('<span class="type-cursor" aria-hidden="true">_</span>', "html.parser").span)
 
     para = hero.find("p", class_="text-stone-700")
-    if para:
-        para["data-hero"] = "para"
-        para.attrs.pop("style", None)
+    if para is None:
+        raise RuntimeError("Hero paragraph not found")
+    para["data-hero"] = "para"
+    para.attrs.pop("style", None)
 
     actions = find_cls(hero, "flex", "flex-wrap", "items-center", "gap-3", "pt-2")
-    if actions:
-        actions["data-hero"] = "actions"
-        actions.attrs.pop("style", None)
-        for button in actions.find_all("button"):
-            if "Resume" in text_of(button):
-                button["data-open-resume"] = ""
-                button["id"] = "resume-open-hero"
+    if actions is None:
+        raise RuntimeError("Hero actions not found")
+    actions["data-hero"] = "actions"
+    actions.attrs.pop("style", None)
+    for button in actions.find_all("button"):
+        if "Resume" in text_of(button):
+            button["data-open-resume"] = ""
+            button["id"] = "resume-open-hero"
 
     hint_candidates = [el for el in hero.find_all("div") if "hint: badges" in text_of(el)]
     hint = min(hint_candidates, key=lambda el: len(text_of(el)), default=None)
@@ -551,10 +599,11 @@ def prepare_hero(hero: Tag) -> None:
         hint.attrs.pop("style", None)
 
     portrait = find_cls(hero, "w-full", "h-full", "p-3", "bg-white")
-    if portrait:
-        portrait["data-hero"] = "portrait"
-        add_cls(portrait, "hero-portrait-card")
-        portrait.attrs.pop("style", None)
+    if portrait is None:
+        raise RuntimeError("Hero portrait card not found")
+    portrait["data-hero"] = "portrait"
+    add_cls(portrait, "hero-portrait-card")
+    portrait.attrs.pop("style", None)
 
     hover_note = next((el for el in hero.find_all("div") if text_of(el).startswith("hover me")), None)
     if hover_note:
@@ -580,6 +629,8 @@ def prepare_hero(hero: Tag) -> None:
     ]
     # Keep only the absolute anchors, not their children.
     stickers = [el for el in stickers if has_cls(el, "absolute") and not has_cls(el, "relative")]
+    if len(stickers) < 4:
+        raise RuntimeError(f"Expected 4 hero stickers, found {len(stickers)}")
     for index, anchor in enumerate(stickers[:4]):
         a, b, dur, delay, hover_rot, enter_y = sticker_specs[index]
         anchor.attrs.pop("style", None)
@@ -601,14 +652,16 @@ def prepare_hero(hero: Tag) -> None:
 
 def prepare_home_main(soup: BeautifulSoup) -> Tag:
     main = soup.find("main")
-    root = find_cls(main, "flex", "flex-col", "gap-0", "w-full")
-    if root is None:
-        raise RuntimeError("Home content root not found")
+    root = next(
+        d for d in main.find_all("div") if all(x in (d.get("class") or []) for x in ("flex", "flex-col", "gap-0", "w-full"))
+    )
     remove_comments(root)
     strip_runtime_attrs(root)
 
     sections = root.find_all("section", recursive=False)
-    hero, projects, about, experience, process, skills, contact = sections
+    if len(sections) != 8:
+        raise RuntimeError(f"Expected 8 home sections, found {len(sections)}")
+    hero, projects, about, experience, awards, process, skills, contact = sections
 
     # Images before style cleanup.
     for index, img in enumerate(root.find_all("img")):
@@ -631,6 +684,10 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
             el.attrs.pop("style", None)
 
     prepare_hero(hero)
+    for img in hero.find_all("img"):
+        img["sizes"] = "(max-width: 1024px) 288px, 352px"
+    for img in about.find_all("img"):
+        img["sizes"] = "(min-width: 1024px) 420px, 90vw"
 
     # --- Shared section headers -------------------------------------------
     for section in sections[1:]:
@@ -644,166 +701,266 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
 
     # --- Projects ----------------------------------------------------------
     flagship_list = find_cls(projects, "space-y-10", "mb-14")
-    if flagship_list:
-        flagship_list["id"] = "flagship-list"
-        for index, article in enumerate(flagship_list.find_all("article", recursive=False)):
-            slug = article.get("data-slug")
-            meta = PROJECT_META.get(slug, {})
-            rotation = -1.5 if index % 2 == 0 else 1.5
-            reveal(article, y=50, rot=rotation, rest=rotation, delay=index * 100, dur=0.9, fade=0.6)
-            add_cls(article, "project-flagship")
-            article["data-category"] = meta.get("category", "")
-            article["data-project-card"] = slug or ""
+    if flagship_list is None:
+        raise RuntimeError("Flagship list not found")
+    flagship_list["id"] = "flagship-list"
+    for index, article in enumerate(flagship_list.find_all("article", recursive=False)):
+        slug = article.get("data-slug")
+        meta = PROJECT_META.get(slug)
+        if meta is None:
+            raise RuntimeError(f"Unknown flagship slug: {slug}")
+        rotation = -1.5 if index % 2 == 0 else 1.5
+        reveal(article, y=50, rot=rotation, rest=rotation, delay=index * 100, dur=0.9, fade=0.6)
+        add_cls(article, "project-flagship")
+        article["data-category"] = meta["category"]
+        article["data-project-card"] = slug
+        for img in article.find_all("img"):
+            img["sizes"] = "(min-width: 1280px) 1152px, 100vw"
 
     more_heading = next((h for h in projects.find_all("h3") if text_of(h) == "More Projects"), None)
-    if more_heading:
-        more_wrapper = more_heading.parent.parent
-        more_wrapper["id"] = "more-projects-wrapper"
-        grid = more_wrapper.find("div", class_="grid")
-        if grid:
-            grid["id"] = "more-projects-grid"
-            for index, article in enumerate(grid.find_all("article", recursive=False)):
-                slug = article.get("data-slug")
-                meta = PROJECT_META.get(slug, {})
-                rotation = -1.0 if index % 2 == 0 else 1.0
-                reveal(article, y=40, rot=rotation, rest=rotation, delay=index * 80, dur=0.85, fade=0.55)
-                add_cls(article, "project-compact")
-                article["data-category"] = meta.get("category", "")
-                article["data-project-card"] = slug or ""
-        count_span = next((s for s in more_heading.parent.find_all("span") if text_of(s).endswith("projects")), None)
-        if count_span:
-            count_span["id"] = "more-projects-count"
+    if more_heading is None:
+        raise RuntimeError("More Projects heading not found")
+    # h3 > heading row (h3 + rule + count) > wrapper div (heading + grid).
+    heading_row = more_heading.parent
+    more_wrapper = heading_row.parent
+    more_wrapper["id"] = "more-projects-wrapper"
+    grid = more_wrapper.find("div", class_="grid")
+    if grid is None:
+        raise RuntimeError("More Projects grid not found")
+    grid["id"] = "more-projects-grid"
+    for index, article in enumerate(grid.find_all("article", recursive=False)):
+        slug = article.get("data-slug")
+        meta = PROJECT_META.get(slug)
+        if meta is None:
+            raise RuntimeError(f"Unknown project slug: {slug}")
+        rotation = -1.0 if index % 2 == 0 else 1.0
+        reveal(article, y=40, rot=rotation, rest=rotation, delay=index * 80, dur=0.85, fade=0.55)
+        add_cls(article, "project-compact")
+        article["data-category"] = meta["category"]
+        article["data-project-card"] = slug
+        for img in article.find_all("img"):
+            img["sizes"] = "(min-width: 768px) 560px, 100vw"
+    count_span = next((s for s in heading_row.find_all("span") if text_of(s).endswith("projects")), None)
+    if count_span:
+        count_span["id"] = "more-projects-count"
 
     filter_row = find_cls(projects, "flex", "flex-wrap", "gap-2", "mt-6")
-    if filter_row:
-        for button in filter_row.find_all("button"):
-            label = text_of(button)
-            if label in FILTERS:
-                button["data-filter"] = FILTERS[label]
-        add_cls(filter_row, "filter-row")
+    if filter_row is None:
+        raise RuntimeError("Project filter row not found")
+    seen_filters = set()
+    for button in filter_row.find_all("button"):
+        label = text_of(button)
+        if label in FILTERS:
+            button["data-filter"] = FILTERS[label]
+            seen_filters.add(FILTERS[label])
+        else:
+            raise RuntimeError(f"Unmapped project filter: {label!r}")
+    if seen_filters != set(FILTERS.values()):
+        raise RuntimeError(f"Project filters mismatch: {sorted(seen_filters)}")
+    add_cls(filter_row, "filter-row")
 
     # --- About -------------------------------------------------------------
     about_grid = next((c for c in about.find_all("div", recursive=False) if has_cls(c, "grid")), None)
-    if about_grid:
-        left = find_cls(about_grid, "lg:col-span-7")
-        if left:
-            reveal(left, y=45, rot=-1.5, rest=-0.5, dur=0.85, fade=0.55)
-            add_cls(left, "about-note")
-        right = find_cls(about_grid, "lg:col-span-5")
-        if right:
-            photo = right.find("div", recursive=False)
-            if photo:
-                reveal(photo, y=0, rot=4, rest=1, scale=0.88, delay=120, dur=0.85, fade=0.5)
-                add_cls(photo, "about-photo")
-            status = photo.find_next_sibling("div") if photo else None
-            if status:
-                reveal(status, y=35, rot=-2, rest=-1, delay=200, dur=0.85, fade=0.55)
-                add_cls(status, "about-status")
+    if about_grid is None:
+        raise RuntimeError("About grid not found")
+    left = find_cls(about_grid, "lg:col-span-7")
+    right = find_cls(about_grid, "lg:col-span-5")
+    if left is None or right is None:
+        raise RuntimeError("About columns not found")
+    reveal(left, y=45, rot=-1.5, rest=-0.5, dur=0.85, fade=0.55)
+    add_cls(left, "about-note")
+    photo = right.find("div", recursive=False)
+    if photo is None:
+        raise RuntimeError("About photo not found")
+    reveal(photo, y=0, rot=4, rest=1, scale=0.88, delay=120, dur=0.85, fade=0.5)
+    add_cls(photo, "about-photo")
+    status = photo.find_next_sibling("div")
+    if status is None:
+        raise RuntimeError("About status card not found")
+    reveal(status, y=35, rot=-2, rest=-1, delay=200, dur=0.85, fade=0.55)
+    add_cls(status, "about-status")
 
-        # Counters inside the note card.
-        counter_targets = {"2027": "2027", "0": "2"}
-        for span in left.find_all("span"):
-            if has_cls(span, "block", "font-display", "font-black"):
-                txt = text_of(span)
-                if txt == "2027":
-                    inner = span.find("span")
-                    if inner:
-                        inner["data-counter"] = "2027"
-                elif txt in ("0 Internships", "2 Internships"):
-                    inner = span.find("span")
-                    if inner:
-                        inner["data-counter"] = "2"
-                        inner.string = "0"
+    # Counters inside the note card: graduation year (2028) and podiums (12).
+    set_counters = 0
+    for span in left.find_all("span"):
+        if not has_cls(span, "block", "font-display", "font-black"):
+            continue
+        txt = text_of(span)
+        inner = span.find("span")
+        if inner is None:
+            continue
+        if txt == "2018":
+            inner["data-counter"] = "2028"
+            set_counters += 1
+        elif "Podium" in txt:
+            inner["data-counter"] = "12"
+            inner.string = "0"
+            set_counters += 1
+    if set_counters != 2:
+        raise RuntimeError(f"Expected 2 about counters, hooked {set_counters}")
 
-    timeline_wrapper = next(
-        (c for c in about.find_all("div", recursive=False) if has_cls(c, "mt-14")),
-        None,
-    )
-    if timeline_wrapper:
-        reveal(timeline_wrapper, y=40, dur=0.8, fade=0.6)
-        scroller = find_cls(timeline_wrapper, "overflow-x-auto")
-        if scroller:
-            add_cls(scroller, "timeline-scroller")
-            for index, card in enumerate(scroller.find_all("div", recursive=False)):
-                rotation = -1.0 if index % 2 == 0 else 1.0
-                rest = -0.5 if index % 2 == 0 else 0.5
-                reveal(card, x=30, rot=rotation, rest=rest, delay=index * 100, dur=0.8, fade=0.55)
-                add_cls(card, "timeline-card")
+    timeline_wrapper = next((c for c in about.find_all("div", recursive=False) if has_cls(c, "mt-14")), None)
+    if timeline_wrapper is None:
+        raise RuntimeError("About timeline wrapper not found")
+    reveal(timeline_wrapper, y=40, dur=0.8, fade=0.6)
+    scroller = find_cls(timeline_wrapper, "overflow-x-auto")
+    if scroller is None:
+        raise RuntimeError("About timeline scroller not found")
+    add_cls(scroller, "timeline-scroller")
+    for index, card in enumerate(scroller.find_all("div", recursive=False)):
+        rotation = -1.0 if index % 2 == 0 else 1.0
+        rest = -0.5 if index % 2 == 0 else 0.5
+        reveal(card, x=30, rot=rotation, rest=rest, delay=index * 100, dur=0.8, fade=0.55)
+        add_cls(card, "timeline-card")
 
     # --- Experience --------------------------------------------------------
     exp_list = find_cls(experience, "relative", "pl-6", "space-y-12")
-    if exp_list:
-        exp_list["id"] = "experience-list"
-        line_svg = exp_list.find("svg", class_="w-2")
-        if line_svg:
-            add_cls(line_svg, "timeline-line-svg")
-            path = line_svg.find("path")
-            if path:
-                path.attrs.pop("style", None)
-                # The reference ends with a solid line (Framer Motion's
-                # pathLength reaches 1); reveal it here with a clip-path.
-                path.attrs.pop("pathlength", None)
-                path.attrs.pop("stroke-dasharray", None)
-                path.attrs.pop("stroke-dashoffset", None)
-        for index, group in enumerate(exp_list.find_all("div", class_="relative", recursive=False)):
-            if not has_cls(group, "group"):
-                continue
-            icon = find_cls(group, "absolute", "-left-[35px]")
-            if icon:
-                reveal(icon, y=0, rot=-40, rest=0, scale=0.0, delay=index * 200, dur=0.65, fade=0.35)
-                add_cls(icon, "timeline-icon")
-            card = next(
-                (c for c in group.find_all("div", recursive=False) if has_cls(c, "bg-white", "border-2")),
+    if exp_list is None:
+        raise RuntimeError("Experience list not found")
+    exp_list["id"] = "experience-list"
+    line_svg = exp_list.find("svg", class_="w-2")
+    if line_svg is not None:
+        add_cls(line_svg, "timeline-line-svg")
+        path = line_svg.find("path")
+        if path is not None:
+            path.attrs.pop("style", None)
+            # The reference ends with a solid line; reveal it with a clip-path.
+            path.attrs.pop("pathlength", None)
+            path.attrs.pop("stroke-dasharray", None)
+            path.attrs.pop("stroke-dashoffset", None)
+    exp_groups = [g for g in exp_list.find_all("div", class_="relative", recursive=False) if has_cls(g, "group")]
+    if len(exp_groups) != 4:
+        raise RuntimeError(f"Expected 4 experience entries, found {len(exp_groups)}")
+    for index, group in enumerate(exp_groups):
+        icon = find_cls(group, "absolute", "-left-[35px]")
+        if icon is not None:
+            reveal(icon, y=0, rot=-40, rest=0, scale=0.0, delay=index * 200, dur=0.65, fade=0.35)
+            add_cls(icon, "timeline-icon")
+        card = next((c for c in group.find_all("div", recursive=False) if has_cls(c, "bg-white", "border-2")), None)
+        if card is not None:
+            rotation = -1.0 if index % 2 == 0 else 1.0
+            rest = -0.5 if index % 2 == 0 else 0.5
+            reveal(card, x=40, rot=rotation, rest=rest, delay=100 + index * 150, dur=0.85, fade=0.6)
+            add_cls(card, "experience-card")
+
+    # --- Awards ------------------------------------------------------------
+    stat_grid = next(
+        (c for c in awards.find_all("div", recursive=False) if has_cls(c, "grid", "grid-cols-2", "md:grid-cols-5")),
+        None,
+    )
+    if stat_grid is None:
+        raise RuntimeError("Awards stat grid not found")
+    stat_targets = ["12", "4", "6", "2"]
+    stat_wrappers = stat_grid.find_all("div", recursive=False)
+    if len(stat_wrappers) != 5:
+        raise RuntimeError(f"Expected 5 award stats, found {len(stat_wrappers)}")
+    for index, wrapper in enumerate(stat_wrappers):
+        reveal(wrapper, y=35, rot=-2.0 if index % 2 == 0 else 2.0, rest=-0.8 if index % 2 == 0 else 0.8, delay=index * 80, dur=0.8, fade=0.55)
+        add_cls(wrapper, "award-stat")
+        if index < 4:
+            number = next(
+                (s for s in wrapper.find_all("span") if has_cls(s, "font-display", "font-black") and text_of(s) == "0"),
                 None,
             )
-            if card:
-                rotation = -1.0 if index % 2 == 0 else 1.0
-                rest = -0.5 if index % 2 == 0 else 0.5
-                reveal(card, x=40, rot=rotation, rest=rest, delay=100 + index * 150, dur=0.85, fade=0.6)
-                add_cls(card, "experience-card")
+            if number is None:
+                raise RuntimeError(f"Award stat counter {index} not found")
+            number["data-counter"] = stat_targets[index]
+            number.string = "0"
+
+    podium = next((c for c in awards.find_all("div", recursive=False) if has_cls(c, "mb-16")), None)
+    if podium is not None:
+        reveal(podium, y=40, dur=0.8, fade=0.55)
+        add_cls(podium, "podium-block")
+
+    award_tabs = next(
+        (c for c in awards.find_all("div", recursive=False) if has_cls(c, "flex", "flex-wrap", "items-center", "gap-2", "mb-6")),
+        None,
+    )
+    if award_tabs is None:
+        raise RuntimeError("Award tabs not found")
+    award_tabs["id"] = "award-tabs"
+    seen_tabs = set()
+    for button in award_tabs.find_all("button"):
+        label = text_of(button)
+        if label not in AWARD_TABS:
+            raise RuntimeError(f"Unmapped award tab: {label!r}")
+        button["data-award-tab"] = AWARD_TABS[label]
+        seen_tabs.add(AWARD_TABS[label])
+    if seen_tabs != set(AWARD_TABS.values()):
+        raise RuntimeError(f"Award tabs mismatch: {sorted(seen_tabs)}")
+
+    awards_grid = next(
+        (c for c in awards.find_all("div", recursive=False) if has_cls(c, "grid", "grid-cols-1", "sm:grid-cols-2", "lg:grid-cols-3")),
+        None,
+    )
+    if awards_grid is None:
+        raise RuntimeError("Awards grid not found")
+    awards_grid["id"] = "awards-grid"
+    award_cards = awards_grid.find_all("article", recursive=False)
+    if len(award_cards) != 12:
+        raise RuntimeError(f"Expected 12 award cards, found {len(award_cards)}")
+    place_counts = {"first": 0, "second": 0, "third": 0}
+    for index, card in enumerate(award_cards):
+        place_span = next((s for s in card.find_all("span") if text_of(s) in AWARD_PLACES), None)
+        if place_span is None:
+            raise RuntimeError(f"Award card {index} has no place label")
+        place = AWARD_PLACES[text_of(place_span)]
+        card["data-award-place"] = place
+        place_counts[place] += 1
+        rotation = -0.8 if index % 3 == 0 else (0.8 if index % 3 == 1 else 0.0)
+        reveal(card, y=36, rot=rotation, rest=rotation, delay=(index % 3) * 70, dur=0.8, fade=0.55)
+        add_cls(card, "award-card")
+    if place_counts != {"first": 4, "second": 6, "third": 2}:
+        raise RuntimeError(f"Award place counts unexpected: {place_counts}")
 
     # --- Process -----------------------------------------------------------
     process_grid = find_cls(process, "grid", "grid-cols-1", "md:grid-cols-2", "lg:grid-cols-4")
-    if process_grid:
-        for index, card in enumerate(process_grid.find_all("div", recursive=False)):
-            rotation = -2.0 if index % 2 == 0 else 2.0
-            rest = -1.0 if index % 2 == 0 else 1.0
-            reveal(card, y=40, rot=rotation, rest=rest, delay=index * 100, dur=0.85, fade=0.55)
-            add_cls(card, "process-card")
+    if process_grid is None:
+        raise RuntimeError("Process grid not found")
+    for index, card in enumerate(process_grid.find_all("div", recursive=False)):
+        rotation = -2.0 if index % 2 == 0 else 2.0
+        rest = -1.0 if index % 2 == 0 else 1.0
+        reveal(card, y=40, rot=rotation, rest=rest, delay=index * 100, dur=0.85, fade=0.55)
+        add_cls(card, "process-card")
 
     # --- Skills ------------------------------------------------------------
-    skills_grid = find_cls(skills, "grid", "grid-cols-1", "md:grid-cols-2", "gap-6")
-    # There are two grids: marquee container and card grid. Pick the one with 4 cards.
-    candidates = find_all_cls(skills, "grid", "grid-cols-1", "md:grid-cols-2", "gap-6")
-    skills_grid = max(candidates, key=lambda g: len(g.find_all("div", recursive=False)), default=None)
-    if skills_grid:
-        for index, card in enumerate(skills_grid.find_all("div", recursive=False)):
-            rotation = -0.8 if index % 2 == 0 else 0.8
-            reveal(card, y=40, rot=rotation, rest=rotation, delay=index * 100, dur=0.85, fade=0.55)
-            add_cls(card, "skill-card")
+    skill_candidates = find_all_cls(skills, "grid", "grid-cols-1", "md:grid-cols-2", "gap-6")
+    skills_grid = max(skill_candidates, key=lambda g: len(g.find_all("div", recursive=False)), default=None)
+    if skills_grid is None or len(skills_grid.find_all("div", recursive=False)) != 4:
+        raise RuntimeError("Skills grid not found")
+    for index, card in enumerate(skills_grid.find_all("div", recursive=False)):
+        rotation = -0.8 if index % 2 == 0 else 0.8
+        reveal(card, y=40, rot=rotation, rest=rotation, delay=index * 100, dur=0.85, fade=0.55)
+        add_cls(card, "skill-card")
 
     # --- Contact -----------------------------------------------------------
     contact_wrap = next((c for c in contact.find_all("div", recursive=False) if has_cls(c, "max-w-4xl")), None)
-    if contact_wrap:
-        card = next((c for c in contact_wrap.find_all("div", recursive=False)), None)
-        if card:
-            reveal(card, y=50, rot=1.5, rest=0.5, scale=0.94, dur=0.9, fade=0.6)
-            add_cls(card, "contact-card")
-            for button in card.find_all("button"):
-                if "Copy Email" in text_of(button):
-                    button["id"] = "copy-email"
+    if contact_wrap is None:
+        raise RuntimeError("Contact wrapper not found")
+    card = next((c for c in contact_wrap.find_all("div", recursive=False)), None)
+    if card is None:
+        raise RuntimeError("Contact card not found")
+    reveal(card, y=50, rot=1.5, rest=0.5, scale=0.94, dur=0.9, fade=0.6)
+    add_cls(card, "contact-card")
+    for button in card.find_all("button"):
+        if "Copy Profile Link" in text_of(button):
+            button["id"] = "copy-email"
+            button["data-copy-value"] = LINKEDIN
+    if card.find("button", id="copy-email") is None:
+        raise RuntimeError("Copy Profile Link button not found")
 
-    # The live Mysuru clock is the span immediately after "Mysuru Local Time:".
-    clock_label = main.find(string=lambda t: t and "Mysuru Local Time:" in t)
-    if clock_label:
-        clock = clock_label.parent.find_next_sibling("span")
-        if clock:
-            add_cls(clock, "js-ist-clock")
-            clock.string = "--:--:-- --"
+    # The live Bengaluru clock is the span immediately after "Local Time:".
+    clock_label = main.find(string=lambda t: t and "Local Time:" in t)
+    if clock_label is None:
+        raise RuntimeError("Clock label not found")
+    clock = clock_label.parent.find_next_sibling("span")
+    if clock is None:
+        raise RuntimeError("Clock value span not found")
+    add_cls(clock, "js-ist-clock")
+    clock.string = "--:--:-- --"
 
-    # The reference streamed the page inside two framework wrappers that carry
-    # leftover inline opacity styles. The wrappers are harmless structurally,
-    # but their stale animation state must go.
+    # The reference streamed the page inside framework wrappers that carry
+    # leftover inline opacity styles. Those stale animation states must go.
     for el in main.find_all(True):
         if not el.has_attr("data-reveal") and not el.has_attr("data-hero"):
             style = el.get("style") or ""
@@ -824,7 +981,7 @@ def prepare_project_main(soup: BeautifulSoup, slug: str) -> Tag:
     strip_runtime_attrs(main)
 
     for img in main.find_all("img"):
-        optimize_img(img, eager=True)
+        optimize_img(img, eager=True, sizes="(min-width: 1024px) 896px, 100vw")
 
     for el in main.find_all(True):
         if el.name == "img":
@@ -835,18 +992,22 @@ def prepare_project_main(soup: BeautifulSoup, slug: str) -> Tag:
         el.attrs.pop("style", None)
 
     outer = next((c for c in main.find_all("div", recursive=False)), None)
-    if outer:
-        reveal(outer, y=16, dur=0.65, fade=0.5)
-        inner = next((c for c in outer.find_all("div", recursive=False)), None)
-        if inner:
-            reveal(inner, y=12, delay=60, dur=0.65, fade=0.5)
-            article = inner.find("article")
-            if article:
-                reveal(article, y=28, delay=110, dur=0.8, fade=0.55)
-                body = find_cls(article, "space-y-8")
-                if body:
-                    for index, section in enumerate(body.find_all("section", recursive=False)):
-                        reveal(section, y=22, delay=index * 70, dur=0.7, fade=0.5)
+    if outer is None:
+        raise RuntimeError(f"{slug}: project outer wrapper not found")
+    reveal(outer, y=16, dur=0.65, fade=0.5)
+    inner = next((c for c in outer.find_all("div", recursive=False)), None)
+    if inner is None:
+        raise RuntimeError(f"{slug}: project inner wrapper not found")
+    reveal(inner, y=12, delay=60, dur=0.65, fade=0.5)
+    article = inner.find("article")
+    if article is None:
+        raise RuntimeError(f"{slug}: project article not found")
+    reveal(article, y=28, delay=110, dur=0.8, fade=0.55)
+    body = find_cls(article, "space-y-8")
+    if body is None:
+        raise RuntimeError(f"{slug}: project body not found")
+    for index, section in enumerate(body.find_all("section", recursive=False)):
+        reveal(section, y=22, delay=index * 70, dur=0.7, fade=0.5)
     return main
 
 
@@ -855,20 +1016,26 @@ def prepare_project_main(soup: BeautifulSoup, slug: str) -> Tag:
 # ---------------------------------------------------------------------------
 
 
+HOME_TITLE = "Adithya Kumar · AI & AR/VR Engineer · Portfolio"
+HOME_DESCRIPTION = (
+    "Portfolio of Adithya Kumar, a B.E. CSE (AI & ML) undergraduate in Bengaluru building "
+    "AI, AR/VR and full-stack products — from a voice-first AI CFO for Indian SMEs to WebAR menus."
+)
+
+
 def build() -> None:
-    home = BeautifulSoup((REF / "desktop-rendered.html").read_text(), "html.parser")
-    header = build_header(home, is_home=True)
-    footer = build_footer(home)
-    modal = build_resume_modal()
+    home = BeautifulSoup((REF / "home.rendered.html").read_text(), "html.parser")
     home_main = prepare_home_main(home)
     home_main["id"] = "main-content"
-
+    # Copy runs on the whole home document (main + footer) before the shared
+    # header/footer/modal are cloned for other pages.
+    apply_copy(home, HOME_COPY, page="home")
+    header = build_header(home)
+    footer = build_footer(home)
+    modal = build_resume_modal()
     home_html = document(
-        title="Nanda Gopal D · Backend & AI Engineer · Portfolio",
-        description=(
-            "Portfolio of Nanda Gopal D, a CSE (AI & ML) undergraduate and SDE Intern building "
-            "intelligent AI systems, RAG platforms, agentic workflows and reliable backends."
-        ),
+        title=HOME_TITLE,
+        description=HOME_DESCRIPTION,
         path="/",
         header=header,
         main=home_main,
@@ -876,20 +1043,18 @@ def build() -> None:
         modal=modal,
     )
     (OUT / "index.html").write_text(home_html)
+    print("wrote index.html", len(home_html))
 
     for slug, meta in PROJECT_META.items():
-        page = BeautifulSoup((REF / f"desktop-project-{slug}.html").read_text(), "html.parser")
-        page_header = build_header(home, is_home=False)
+        page = BeautifulSoup((REF / f"project-{slug}.html").read_text(), "html.parser")
+        page_header = build_header(home)
         page_footer = build_footer(home)
         page_modal = build_resume_modal()
         page_main = prepare_project_main(page, slug)
         page_main["id"] = "main-content"
-        # Keep the project page's own title suffix convention.
-        title = f"{meta['title']} · Case Study | Nanda Gopal D"
-        description = (
-            f"{meta['title']} case study by Nanda Gopal D: problem, technical approach, "
-            "architecture, key features and outcome."
-        )
+        title = f"{meta['title']} · Case Study | {PERSON}"
+        description = f"{meta['title']} case study by {PERSON}: {meta['blurb']}"
+        apply_copy(page_main, PROJECT_COPY.get(slug, []), page=slug)
         html = document(
             title=title,
             description=description,
@@ -899,13 +1064,12 @@ def build() -> None:
             footer=page_footer,
             modal=page_modal,
             extra_class="project-page",
+            og_image=f"/assets/images/{slug}-1600.webp",
         )
         target = OUT / "projects" / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html)
         print("wrote", target.relative_to(OUT), len(html))
-
-    print("wrote index.html", len(home_html))
 
 
 if __name__ == "__main__":

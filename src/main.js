@@ -17,30 +17,28 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 const prefersReduced = () => reduceMotionQuery.matches;
 
 const ROLES = [
-  'Backend & AI Engineer',
-  'SDE Intern (TheWordofMouth)',
-  'RAG & Agentic AI Builder',
-  'Open to Internships (Bangalore)',
+  'AI & AR/VR Engineer',
+  'Engineer Intern (Vayu Aarambh)',
+  'Computer Vision & WebAR Builder',
+  'Open to Internships (Bengaluru)',
 ];
 
 const RESUME_VERSIONS = {
-  sde: {
-    label: 'SDE / Backend',
-    title: 'Nanda_Gopal_D_SDE_Resume.pdf',
-    file: '/Nanda_Gopal_D_SDE_Resume.pdf',
-  },
-  aiml: {
-    label: 'AI / ML',
-    title: 'Nanda_Gopal_D_AIML_Resume.pdf',
-    file: '/Nanda_Gopal_D_AIML_Resume.pdf',
+  main: {
+    label: 'AI · AR/VR · Software',
+    title: 'Adithya_Kumar_Resume.pdf',
+    file: '/Adithya_Kumar_Resume.pdf',
   },
 };
 
 const PROJECT_DATES = {
-  lumora: 'Deployed',
-  'sentinal-sre': 'Agentic AI',
-  orchestrix: 'Backend',
-  'vision-transformer': 'Paper replication',
+  'vyapaar-ai': 'Voice AI',
+  'ar-bites': 'WebAR',
+  'synthetic-sentinel': 'Computer Vision',
+  meditwin: 'Digital Twin',
+  'phishing-email-classifier': 'NLP Security',
+  'voice-authentication': 'Voice Biometrics',
+  'employee-inventory': 'Full-stack',
 };
 
 /* -------------------------------------------------------------------------- */
@@ -442,7 +440,7 @@ function initNav() {
   const links = $$('[data-nav-section]', navLinks);
   if (!links.length) return;
 
-  const sections = ['projects', 'about', 'experience', 'skills', 'contact'];
+  const sections = ['projects', 'about', 'experience', 'awards', 'skills', 'contact'];
   let active = 'projects';
 
   const positionPill = (id) => {
@@ -834,7 +832,7 @@ function initFilters() {
     });
 
     if (moreWrapper) moreWrapper.hidden = visibleMore.length === 0;
-    if (moreCount) moreCount.textContent = `${visibleMore.length} projects`;
+    if (moreCount) moreCount.textContent = `${visibleMore.length} ${visibleMore.length === 1 ? 'project' : 'projects'}`;
 
     previewController.hide();
   };
@@ -842,6 +840,45 @@ function initFilters() {
   buttons.forEach((button) => {
     button.addEventListener('click', () => applyFilter(button.dataset.filter || 'all'));
   });
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Awards filters                                                            */
+/* -------------------------------------------------------------------------- */
+
+function initAwards() {
+  const tabs = $$('[data-award-tab]');
+  const grid = $('#awards-grid');
+  if (!tabs.length || !grid) return;
+
+  const cards = $$('[data-award-place]', grid);
+  if (!cards.length) return;
+
+  const activeClasses = ['bg-[#18181b]', 'text-white', 'shadow-[2px_2px_0px_#fde047]'];
+  const inactiveClasses = ['bg-white', 'shadow-[2px_2px_0px_#18181b]', 'hover:bg-[#fde047]'];
+
+  const applyTab = (filter, { initial = false } = {}) => {
+    tabs.forEach((tab) => {
+      const isActive = tab.dataset.awardTab === filter;
+      tab.classList.remove(...activeClasses, ...inactiveClasses);
+      tab.classList.add(...(isActive ? activeClasses : inactiveClasses));
+      tab.setAttribute('aria-pressed', String(isActive));
+    });
+
+    cards.forEach((card) => {
+      const show = filter === 'all' || card.dataset.awardPlace === filter;
+      card.hidden = !show;
+      // Cards hidden by a previous filter may not have been observed yet;
+      // mark them visible so a filtered view never shows empty slots.
+      if (show && !initial) card.classList.add('is-visible');
+    });
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => applyTab(tab.dataset.awardTab || 'all'));
+  });
+
+  applyTab('all', { initial: true });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -966,7 +1003,7 @@ function initResumeModal() {
   const fallbackOpen = $('.resume-fallback-open', modal);
   const fallbackDownload = $('.resume-fallback-download', modal);
 
-  let currentVersion = 'sde';
+  let currentVersion = 'main';
   let isOpen = false;
   let opener = null;
   let token = 0;
@@ -1075,7 +1112,7 @@ function initResumeModal() {
   if (closeButton) closeButton.addEventListener('click', closeModal);
 
   tabs.forEach((tab) => {
-    tab.addEventListener('click', () => setVersion(tab.dataset.resumeTab || 'sde'));
+    tab.addEventListener('click', () => setVersion(tab.dataset.resumeTab || 'main'));
   });
 
   modal.addEventListener('keydown', (event) => {
@@ -1105,7 +1142,7 @@ function initResumeModal() {
     else if (mobileMenu && mobileMenu.isOpen()) mobileMenu.close();
   });
 
-  setVersion('sde');
+  setVersion('main');
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1135,7 +1172,10 @@ function initCopyEmail() {
   const button = $('#copy-email');
   if (!button) return;
 
-  const email = 'nandagopalng2004@gmail.com';
+  // The button carries the value to copy (a profile link here, an email on
+  // other builds), so the same feedback logic works for any contact target.
+  const value = button.dataset.copyValue || '';
+  if (!value) return;
   const originalMarkup = button.innerHTML;
   const copiedMarkup =
     '<svg aria-hidden="true" class="lucide lucide-check w-3.5 h-3.5 text-[#22c55e]" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg><span>Copied!</span>';
@@ -1145,12 +1185,12 @@ function initCopyEmail() {
   button.addEventListener('click', async () => {
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(email);
+        await navigator.clipboard.writeText(value);
       } else {
-        copyWithFallback(email);
+        copyWithFallback(value);
       }
     } catch {
-      copyWithFallback(email);
+      copyWithFallback(value);
     }
 
     button.innerHTML = copiedMarkup;
@@ -1162,7 +1202,7 @@ function initCopyEmail() {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Live Mysuru (IST) clock                                                   */
+/*  Live Bengaluru (IST) clock                                                */
 /* -------------------------------------------------------------------------- */
 
 function initClock() {
@@ -1394,6 +1434,7 @@ function init() {
   initCursor();
   initPreview();
   initFilters();
+  initAwards();
   initStickers();
   initResumeModal();
   initCopyEmail();
