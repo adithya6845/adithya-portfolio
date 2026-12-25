@@ -6,7 +6,7 @@ Recreate Adithya Kumar's portfolio (reference: https://adithya-bzvs4tvi.manus.sp
 
 ## Pages and routes
 
-- `/` — single-page portfolio: hero, selected work (3 flagships + 6 more projects), about with timeline, experience, awards, process, skills, and contact.
+- `/` — single-page portfolio: hero, selected work (3 flagships + 4 more projects), about, experience, awards, process, skills, and contact.
 - `/projects/vyapaar-ai` — Vyapaar AI case study.
 - `/projects/ar-bites` — AR Bites case study.
 - `/projects/synthetic-sentinel` — Synthetic Sentinel case study.
@@ -27,7 +27,7 @@ Recreate Adithya Kumar's portfolio (reference: https://adithya-bzvs4tvi.manus.sp
 - Awards: animated stat counters (13 / 5 / 6 / 2), podium graphic, and filter tabs (All, First, Second, Third, Finalist) over 14 award cards.
 - Case studies: full content, previous/next project navigation, back link, external links, and responsive layout.
 - Resume viewer: single "AI · AR/VR · Software" version, inline PDF preview of `Adithya_Kumar_Resume.pdf`, open in new tab (desktop), download, backdrop close, Escape close, and body scroll lock.
-- Motion: scroll progress bar, scroll reveals with stagger, hover lifts, tag wobble, marquee bands, timeline icon pops, timeline progress line, animated counters, and back-to-top button.
+- Motion: scroll progress bar, scroll reveals with stagger, hover lifts, tag wobble, marquee bands, experience timeline icon pops and progress line, animated counters, and back-to-top button.
 - Extras: live Bengaluru (IST) clock, copy-profile-link feedback, custom desktop cursor, project preview card, and page transition feedback.
 - Copy: an editorial pass over the reference text (hero, section intros, about note, experience bullets, process, skills, contact, project taglines and problem/built/result/outcome sections), applied through `scripts/copy_overrides.py` so it survives regeneration.
 - Responsive across small phones (320px+), tablets, laptops, and wide desktops with no horizontal page overflow at any supported width.
