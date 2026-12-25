@@ -183,7 +183,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         "#experience-list .experience-card li span:last-child",
-        "First place at Build Bengaluru 2.0 (₹25,000) and Virtuovation 2.0 (₹20,000). Finalist at the Databricks Campus Hackathon (BMSCE).",
+        "First place at Build Bengaluru 2.0 and Virtuovation 2.0. Finalist at the Databricks Campus Hackathon (BMSCE).",
         index=3,
     ),
     _t(
@@ -193,7 +193,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         "#experience-list .experience-card li span:last-child",
-        "First prize at GenBLAZE 2026, hosted at AMC Engineering College.",
+        "First place at GenBLAZE 2026, hosted at AMC Engineering College.",
         index=5,
     ),
     _t(
