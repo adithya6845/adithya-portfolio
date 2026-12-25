@@ -1,12 +1,44 @@
 {
   "routes": [
-    { "path": "/", "title": "Adithya Kumar · AI & AR/VR Engineer · Portfolio" },
-    { "path": "/projects/vyapaar-ai", "title": "Vyapaar AI · Case Study" },
-    { "path": "/projects/ar-bites", "title": "AR Bites · Case Study" },
-    { "path": "/projects/synthetic-sentinel", "title": "Synthetic Sentinel · Case Study" },
-    { "path": "/projects/meditwin", "title": "MediTwin · Case Study" },
-    { "path": "/projects/phishing-email-classifier", "title": "Phishing Email Classifier · Case Study" },
-    { "path": "/projects/voice-authentication", "title": "Voice-Based Secure Authentication · Case Study" },
-    { "path": "/projects/employee-inventory", "title": "Employee Inventory Management · Case Study" }
+    {
+      "path": "/",
+      "title": "Adithya Kumar · AI & AR/VR Engineer · Portfolio"
+    },
+    {
+      "path": "/projects/vyapaar-ai",
+      "title": "Vyapaar AI · Case Study"
+    },
+    {
+      "path": "/projects/ar-bites",
+      "title": "AR Bites · Case Study"
+    },
+    {
+      "path": "/projects/synthetic-sentinel",
+      "title": "Synthetic Sentinel · Case Study"
+    },
+    {
+      "path": "/projects/meditwin",
+      "title": "Digital Twin & AI Drug Analysis · Case Study"
+    },
+    {
+      "path": "/projects/predictive-traffic-density",
+      "title": "Predictive Traffic Density · Case Study"
+    },
+    {
+      "path": "/projects/ar-healthcare-training",
+      "title": "AR Healthcare Training · Case Study"
+    },
+    {
+      "path": "/projects/phishing-email-classifier",
+      "title": "Phishing Email Classifier · Case Study"
+    },
+    {
+      "path": "/projects/voice-authentication",
+      "title": "Voice-Based Secure Authentication · Case Study"
+    },
+    {
+      "path": "/projects/employee-inventory",
+      "title": "Employee Inventory Management · Case Study"
+    }
   ]
 }

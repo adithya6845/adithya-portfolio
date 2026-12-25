@@ -6,8 +6,8 @@ the copy stays decoupled from the captured markup's exact byte layout. If a
 selector or index stops matching, `apply_copy` raises and the build fails rather
 than shipping a page with stale text.
 
-Voice: first person, concrete, numbers where they exist, no filler. Facts come
-from the reference site and Adithya's resume (2026-12).
+Voice: concrete and specific, numbers where they exist, no filler. Facts come
+from the live site (2026-12 capture) and Adithya's resume (2026-12).
 """
 
 from __future__ import annotations
@@ -29,60 +29,76 @@ def _h(sel: str, html: str, index: int = 0) -> dict:
 
 PROJECTS: dict[str, dict[str, str]] = {
     "vyapaar-ai": {
-        "tagline": "Voice-first AI CFO for Indian SMEs — three AI agents that collect payments, negotiate with suppliers and answer the owner.",
-        "problem": "Small shops in India run on udhaar, WhatsApp reminders and a notebook. A CA is expensive, and accounting software only records what has already happened. Nobody phones the customer who owes money, or pushes back on a supplier's price.",
-        "built": "An owner dashboard with a Business Health Score, Pricing Advisor, What-If Growth Simulator and Supplier Intelligence — plus three voice agents that actually dial out: Kavya answers questions about the business, Meera chases overdue udhaar, and Aarav negotiates with suppliers.",
-        "card_result": "A live AI CFO: +8.3% profit from pricing moves, a growth scenario at +₹4.18Cr, ₹78.6L in supplier savings and 92% of receivables recovered — speakable in Hindi, Hinglish, English, Kannada or Tamil.",
-        "challenges": "Getting code-mixed Hinglish voice commands to trigger the right action, keeping money-moving steps safe (nothing is sent without confirmation), and computing forecasts fast enough that what-if scenarios feel instant.",
-        "outcome": "A live AI CFO that talks to owners, customers and suppliers — and brings real money back in: 92% of receivables recovered, ₹78.6L in supplier savings and pricing moves worth +8.3% profit.",
+        "tagline": "Agentic AI business assistant for Indian SMEs — voice, web, mobile and WhatsApp.",
+        "problem": "A kirana owner runs the business from a notebook, a WhatsApp inbox and memory. Sales, udhaar, stock and supplier deals live in different places, a finance team is out of reach, and accounting software only records what already happened — it never picks up the phone and collects.",
+        "built": "One assistant across three surfaces: a voice-enabled hardware box on the counter, a web and mobile app, and a WhatsApp number. Sales, stock, pricing, suppliers, expenses and collections sit in one place, and specialised agents turn that data into owner-approved actions — Meera calls overdue customers, Aarav negotiates with suppliers, Kavya answers questions about margins.",
+        "card_result": "Pricing moves worth +8.3% profit, a growth scenario modelled at +₹4.18 Cr, ₹78.6L saved with suppliers and 92% of receivables recovered — on calls in Hindi, English, Kannada, Tamil and Hinglish.",
+        "challenges": "Getting code-mixed Hinglish voice commands to trigger the right tool call, putting a confirmation step in front of anything that moves money — a call, a purchase order — and keeping forecasts and what-if scenarios fast enough to feel instant.",
+        "outcome": "A live AI CFO that talks to owners, customers and suppliers in their own language — with the recovered receivables to show for it: 92% collected, ₹78.6L saved with suppliers and +8.3% profit from pricing.",
     },
     "ar-bites": {
         "tagline": "WebAR restaurant menu — a life-size 3D dish on your table, straight from a QR code.",
-        "problem": "A paper menu can't show how big the biryani is or how a dish will actually look. Diners guess, and restaurants have no way to answer the only question that matters at the table: what will arrive in front of me?",
-        "built": "Scan one QR code and the menu opens in the phone browser. Pick a dish and a life-size, interactive 3D model lands on the table, tracked to the camera. Menu, AR view and cart live in one flow — no app install, no detour.",
-        "card_result": "Live at ar-menu-9b95.vercel.app: 13+ AR dishes, a cart and a 4.8 guest rating, running on ARCore and ARKit with zero app install.",
-        "challenges": "Keeping the 3D experience light on phones: compressing GLB models, degrading gracefully on devices without WebXR, and keeping cart state in sync between the AR viewer and the 2D menu.",
-        "outcome": "A live, install-free WebAR menu — ar-menu-9b95.vercel.app — with 13+ AR dishes, a cart and a 4.8 guest rating, running on ARCore and ARKit.",
+        "problem": "A printed menu can describe a dish, but it can't show how big the bowl is or how the food will look on the table in front of you. Diners guess, and restaurants have no answer to the only question that matters at the table: what will actually arrive? Nobody wants to install an app to find out.",
+        "built": "Scan the QR on the table and the menu opens in the phone browser. Pick a dish and a life-size, interactive 3D model is placed on the real table, tracked to the camera — rotate it, zoom in, see the portion before you commit. Menu, AR view and cart stay in one flow, with nothing to install.",
+        "card_result": "Live at ar-menu-9b95.vercel.app: 13+ AR dishes, a working cart and a 4.8 guest rating — running on ARCore and ARKit phones with zero installs.",
+        "challenges": "Keeping a 3D experience light enough for mid-range phones: compressing GLB models, falling back to a plain 3D preview where WebXR isn't available, and keeping cart and customisation state in sync between the AR viewer and the 2D menu.",
+        "outcome": "A live, install-free WebAR menu at ar-menu-9b95.vercel.app — 13+ dishes, a cart and a 4.8 guest rating, from a single QR scan at the table.",
     },
     "synthetic-sentinel": {
         "tagline": "AI surveillance mission control — cameras that watch your zones and answer threat queries in plain English.",
-        "problem": "CCTV records everything and understands nothing. A guard still has to stare at a wall of feeds to catch one person crossing a line at 2 a.m. — and once it is over, nobody can ask the footage what happened.",
-        "built": "A mission-control dashboard on top of YOLOv8 person and vehicle detection. Draw a restricted zone in the browser and the camera watches it; a Llama 3.3 intent engine turns a sentence like “monitor vehicles only” into a new watch configuration.",
-        "card_result": "One unified threat log for intrusions, suspicious stays and detections, stored in SQLite — say “monitor vehicles only” and the system reconfigures itself.",
-        "challenges": "Running detection fast enough for a live feed while streaming to the browser, and turning fuzzy natural-language requests into deterministic, reliable monitoring rules.",
-        "outcome": "A live mission-control dashboard that detects intrusions and loitering, keeps one unified threat log in SQLite, and can be steered with plain-language commands.",
+        "problem": "CCTV records everything and understands nothing. A guard still has to watch a wall of feeds to catch one person crossing a line at 2 a.m., and afterwards nobody can ask the footage what happened. A small office needs cameras that recognise people and vehicles, notice when someone lingers, and can be redirected by anyone on the team.",
+        "built": "A mission-control dashboard for live cameras. YOLOv8 tracks people and vehicles on every frame, operators draw security zones straight onto the video, and intrusion and loitering alerts fire in real time. On top sits a Llama 3.3 intent engine: type “monitor vehicles only” or “ignore people after 10 pm” and the watch reconfigures itself.",
+        "card_result": "One live view with detection boxes, zones and a threat log stored in SQLite — say “monitor vehicles only” and the watch reconfigures in under a second.",
+        "challenges": "Keeping detection fast enough for a smooth live feed while streaming annotated frames to the browser, evaluating zone hits and dwell timers without dropping frames, and constraining the LLM to return valid monitoring config instead of free text.",
+        "outcome": "A working AI camera operator: it watches, alerts, remembers every event in SQLite, and does what it is told in plain English.",
     },
     "meditwin": {
-        "tagline": "A patient digital twin that simulates cardiovascular and diabetes risk from everyday lifestyle inputs.",
-        "problem": "Heart disease and diabetes develop quietly over years. Clinicians can name the risk factors, but it is hard to show a patient how today's habits turn into tomorrow's numbers.",
-        "built": "A patient digital twin that lets clinicians run “what if” lifestyle simulations and watch predicted cardiovascular and diabetes risk update as they move the sliders, served by a documented FastAPI ML backend.",
+        "tagline": "AI digital twin that simulates patient health over time and flags drug-drug interactions.",
+        "problem": "Heart disease and diabetes build quietly over years, and a ten-minute check-up rarely shows a patient how everyday habits shape the next decade. Clinicians have the numbers but no simple way to show what changing today would actually do — or whether a new prescription conflicts with what the patient already takes.",
+        "built": "A patient digital twin that projects health metrics forward from today's vitals and lifestyle, checks every medication combination for drug-drug interactions, and turns both into a personalised treatment plan. Move the sliders for steps, salt, sleep or smoking and the risk curve redraws live.",
         "card_result": "",
-        "challenges": "Making predictions respond instantly while sliders move, and designing the API so new patient data can retrain models without breaking the front end.",
-        "outcome": "A working digital-twin dashboard that turns lifestyle changes into a visible, real-time risk curve.",
+        "challenges": "Making predictions feel instant while the sliders move, explaining a model's output in language a patient can act on, and structuring the Flask API so the models can be retrained without rewriting the front end.",
+        "outcome": "A digital-twin dashboard that turns “what if I changed this?” into a visible risk curve, a flagged interaction list and a short, actionable plan.",
+    },
+    "predictive-traffic-density": {
+        "tagline": "LSTM forecasting of live traffic congestion on a real-time Bengaluru map.",
+        "problem": "Traffic data is recorded, but drivers see it too late. A map that shows congestion as it is now doesn't help anyone decide whether to leave — people need to know how bad the road will be 15 to 30 minutes from now.",
+        "built": "An LSTM time-series model trained on historical road-sensor readings learns each road's daily and weekly rhythm. An async FastAPI backend serves next-30-minute forecasts, and a React and Leaflet.js dashboard paints every segment green, amber or red before the jam forms.",
+        "card_result": "",
+        "challenges": "Handling noisy, missing sensor readings, keeping inference fast enough for a live map, and shaping sequences that capture both rush-hour spikes and quiet weekends.",
+        "outcome": "A deployed dashboard at ptds-jade.vercel.app that shows not just where traffic is — but where it is about to be.",
+    },
+    "ar-healthcare-training": {
+        "tagline": "AR first-aid and CPR training simulator — guided hand placement, depth and rhythm in 3D.",
+        "problem": "Most people have never done a chest compression, and a classroom video doesn't prepare you for the moment. You learn CPR by doing the steps on something — with the guidance right where you are looking.",
+        "built": "Point your phone at a mannequin and the app overlays a 3D heart, hand placement, compression depth and rhythm, walking you through all six steps. Built in Unity with Vuforia image-target tracking, models from Blender, and a C# state machine driving timers and feedback.",
+        "card_result": "",
+        "challenges": "Keeping AR tracking stable on a flat mannequin, keeping the 3D heart and hand models light enough for phones, and designing feedback that teaches correct rhythm without overwhelming a first-time learner.",
+        "outcome": "A working AR training tool that lets anyone rehearse life-saving CPR, guided by 3D visuals, before they ever have to do it for real.",
     },
     "phishing-email-classifier": {
         "tagline": "An NLP security filter that judges an email by its wording and links, not just its sender.",
-        "problem": "Phishing emails get past people and keyword filters every day. A mail gateway needs a second pair of eyes before anyone clicks a link.",
-        "built": "A machine-learning filter that reads an email's text and URLs and flags it as phishing or legitimate — picking up on tone, structure and link patterns rather than obvious keywords.",
+        "problem": "Phishing is still the easiest way into a company. The dangerous emails are the convincing ones — a slightly wrong domain, an urgent deadline, a familiar invoice — and busy people and keyword filters fall for them every day.",
+        "built": "A screening layer that reads an email the way an analyst would: who really sent it, whether SPF, DKIM and DMARC pass, which links it pushes you to, and how it pressures you. Raw MIME is parsed into text and URL features, classified by a scikit-learn model, and each verdict is explained from the feature weights behind it.",
         "card_result": "",
-        "challenges": "Balancing recall against false positives so legitimate business email is not quarantined, while still catching subtle social-engineering language.",
-        "outcome": "A reusable phishing classifier that can be dropped into a mail-screening workflow.",
+        "challenges": "Catching subtle social-engineering language without flagging real business email, keeping recall high on lookalike domains, and making the verdict explainable enough for a security team to act on quickly.",
+        "outcome": "An explainable phishing filter that shows its work — verdict, confidence and exactly which red flags triggered it.",
     },
     "voice-authentication": {
         "tagline": "Passwordless sign-in that verifies who you are from the sound of your voice.",
-        "problem": "Passwords are forgotten, reused and phished. Your voice is something you already carry — it should be able to prove who you are.",
-        "built": "Authentication that verifies identity from a speaker's voice instead of a password, matching voice features against an enrolled speaker profile and returning an accept or reject decision.",
+        "problem": "Passwords get forgotten, reused and phished. Your voice is something you already carry everywhere — but using it as a key only works if the system can tell you apart from a recording of you.",
+        "built": "Enrol your voice once and every later login is matched against your speaker profile. Audio is cleaned, converted into MFCCs and mel-spectrograms, and compared by cosine similarity; wrong speakers and replayed recordings are rejected and written to an audit log.",
         "card_result": "",
-        "challenges": "Keeping verification reliable across background noise and different microphones, while rejecting recordings that try to impersonate an enrolled user.",
-        "outcome": "A working passwordless voice-auth prototype with speaker verification at its core.",
+        "challenges": "Keeping verification reliable across different microphones, background noise and natural variation in a person's voice, while still rejecting recordings that try to impersonate an enrolled user.",
+        "outcome": "A working passwordless voice login with speaker verification, replay protection and a full audit trail.",
     },
     "employee-inventory": {
-        "tagline": "Full-stack asset tracking — who has which laptop, phone or dock, and where it went.",
-        "problem": "IT teams lose laptops because assignments, returns and damage have no single source of truth.",
-        "built": "An internal operations platform that tracks company assets end to end — assignments, returns and damage evidence with photos.",
+        "tagline": "Asset tracking that remembers who has which laptop, when it is due and what came back damaged.",
+        "problem": "Laptops, monitors and phones disappear in companies not because they are stolen, but because nobody knows who has what. Assignments live in spreadsheets, returns are forgotten, and damage has no proof.",
+        "built": "An internal asset operations platform that follows every device through its whole life — assigned, reassigned, returned, damaged, in repair. Every change is written as an event, so history is never overwritten; damage reports carry photo evidence, and admins get one dashboard with overdue returns called out.",
         "card_result": "",
-        "challenges": "Modelling an asset lifecycle that stays accurate across reassignment and damage events without losing history.",
-        "outcome": "A deployable asset-management platform with accountability built in.",
+        "challenges": "Modelling an asset lifecycle that stays accurate across reassignment, returns and damage without overwriting history, and keeping the interface fast as the register grows.",
+        "outcome": "A deployable asset-management platform — live on Vercel — where every device has an owner and an audit trail.",
     },
 }
 
@@ -109,36 +125,36 @@ HOME_COPY: list[dict] = [
     # Hero
     _t(
         "section p.text-stone-700",
-        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028. I interned at Vayu Aarambh Innovations in 2026, and I build AI and AR/VR products people can open and use — Vyapaar AI, AR Bites, Synthetic Sentinel and MediTwin. Twelve hackathon podiums in one season.",
+        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028, and a Web Development Intern at Vayu Aarambh Innovations (remote) in 2026. I build AI and AR/VR products people can open and use — Vyapaar AI, AR Bites, Synthetic Sentinel, MediTwin and TrafficIQ. A 14× hackathon winner this season, five of them first places.",
     ),
     # Projects section
     _t(
         "#projects .section-heading p",
-        "Seven builds, each answering a problem I could point at: a voice-first CFO for small shops, a life-size dish on your table, cameras you can question in plain English, a heart-risk twin and two security filters. Every screenshot comes from the working product.",
+        "Nine builds, each one answering a problem I could point at: a voice-first assistant for small shops, a life-size dish on your table, cameras steered in plain English, a patient digital twin, a 30-minute traffic forecast for Bengaluru and an AR CPR trainer. Every screen in these images is the real product.",
     ),
     # About section
     _t(
         "#about .section-heading p",
-        "CSE (AI & ML) undergraduate in Bengaluru. I build AI you can point at — a dish on the table, a camera guarding a zone, a dashboard that answers back.",
+        "CSE (AI & ML) undergraduate in Bengaluru. I build AI you can point at — a dish on the table, a camera guarding a zone, a forecast before the jam.",
     ),
     _t(
         ".about-note p",
-        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028. I started out training models, then realised the model is never the product. The product is the dish a diner places on their table, the camera a guard can question, the twin a doctor reads at a glance.",
+        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028. I started with models, then realised the model is never the product. The product is the dish a diner places on the table, the camera a guard can question, the curve a patient reads and understands.",
         index=0,
     ),
     _t(
         ".about-note p",
-        "In 2026 I interned as an Engineer Intern at Vayu Aarambh Innovations, shipping production features with a full-time team: React front ends, Node.js APIs, database design and third-party integrations, from UI down to schema.",
+        "In 2026 I worked as a Web Development Intern at Vayu Aarambh Innovations (remote), shipping production features with a full-time team: React front ends, Node.js APIs, database design and third-party integrations, from UI down to schema.",
         index=1,
     ),
     _t(
         ".about-note p",
-        "I build AI and AR/VR systems end to end. AR Bites puts life-size dishes on restaurant tables, Synthetic Sentinel turns YOLOv8 into surveillance you can command in plain language, Vyapaar AI is a voice-first CFO for small shops, and MediTwin simulates heart and diabetes risk. A phishing classifier and a voice-authentication build round out the security side.",
+        "I build AI and AR/VR systems end to end: AR Bites puts life-size dishes on restaurant tables, Synthetic Sentinel turns YOLOv8 into surveillance you can steer in plain English, Vyapaar AI gives small shops a voice-first business assistant, MediTwin simulates patient health and flags drug interactions, and TrafficIQ forecasts Bengaluru's congestion 30 minutes out. A phishing classifier, a voice login and an AR CPR trainer round out the set.",
         index=2,
     ),
     _t(
         ".about-note p",
-        "Along the way I took these builds to hackathons and came home with twelve podiums in one season — four first places, including Build Bengaluru 2.0. I'm looking for internships where I can keep building AI and AR/VR products.",
+        "I take these builds to hackathons and came home with fourteen wins in one season — five first places, including Tech Avishkar 3.0 and Build Bengaluru 2.0, plus a Top 5 finish at the Databricks Campus Hackathon. I'm looking for internships where I can keep building AI and AR/VR products.",
         index=3,
     ),
     _t(
@@ -148,42 +164,42 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         ".timeline-card p",
-        "Four first places, six seconds and two thirds, including Build Bengaluru 2.0 and Virtuovation 2.0. ₹1,17,500 in prizes.",
+        "Five first places, six seconds and two thirds in one season, including Tech Avishkar 3.0 and Build Bengaluru 2.0 — plus a Databricks Top 5. ₹1,17,500 in prizes.",
         index=1,
     ),
     _t(
         ".timeline-card p",
-        "Shipped production features across the stack: React front ends, Node.js APIs, database design and third-party integrations.",
+        "Remote, Jan–May 2026. Shipped production features across the stack: React front ends, Node.js APIs, database design and third-party integrations.",
         index=2,
     ),
     _t(
         ".timeline-card p",
-        "Vyapaar AI, AR Bites, Synthetic Sentinel and MediTwin — four products taken from idea to working demo.",
+        "Vyapaar AI, AR Bites, Synthetic Sentinel, MediTwin and TrafficIQ — products taken from idea to working demo.",
         index=3,
     ),
     # Experience section
     _t(
         "#experience .section-heading p",
-        "One internship, twelve podiums and a degree in progress — the receipts behind the projects above.",
+        "One internship, fourteen hackathon wins and a degree in progress — the receipts behind the projects above.",
     ),
     _t(
         "#experience-list .experience-card li span:last-child",
-        "Built and shipped production features with a full-time team: React front ends, Node.js APIs, database design and third-party integrations.",
+        "Built and shipped complete full-stack web features on schedule in an agile, Git-based team workflow.",
         index=0,
     ),
     _t(
         "#experience-list .experience-card li span:last-child",
-        "Owned work from UI to schema — picking up tickets, debugging them and following them through to deployment.",
+        "Developed reusable, responsive front-end components wired to backend APIs, and deployed features to production.",
         index=1,
     ),
     _t(
         "#experience-list .experience-card li span:last-child",
-        "Won across agentic AI, healthcare, AR and security tracks: four first places, six second places and two third places.",
+        "Won across agentic AI, healthcare, AR and security tracks: five first places, six second places, two third places and a Top 5 at the Databricks Campus Hackathon.",
         index=2,
     ),
     _t(
         "#experience-list .experience-card li span:last-child",
-        "First place at Build Bengaluru 2.0 (₹25,000) and Virtuovation 2.0 (₹20,000); ₹1,17,500 in total cash prizes.",
+        "First place at Build Bengaluru 2.0 (₹25,000) and Virtuovation 2.0 (₹20,000); ₹1,17,500 in total cash prizes. Finalist at the Databricks Campus Hackathon (BMSCE).",
         index=3,
     ),
     _t(
@@ -223,7 +239,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         "#how-i-work .process-card p",
-        "Hackathons are the fastest feedback loop I know: twelve podiums in one season, and judges telling me in four minutes what a month of guessing wouldn't.",
+        "Hackathons are the fastest feedback loop I know: fourteen wins in one season, and judges telling me in four minutes what a month of guessing wouldn't.",
         index=7,
     ),
     # Skills section
@@ -238,7 +254,7 @@ HOME_COPY: list[dict] = [
     # Contact section
     _t(
         ".contact-card p",
-        "I'm looking for software, AI and AR/VR internships in Bengaluru, and entry-level engineering roles after I graduate in 2028. LinkedIn is the fastest way to reach me — I reply there first.",
+        "I'm looking for software, AI and AR/VR internships in Bengaluru, and entry-level engineering roles after I graduate in 2028. Email is the fastest way to reach me — or find me on LinkedIn.",
     ),
     # Contact URL: break at the slash instead of mid-word ("adithya-ku / mar").
     {

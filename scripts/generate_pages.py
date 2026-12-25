@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build clean, static HTML documents from the Adithya Kumar portfolio capture.
 
-The reference was rendered in Chromium and saved locally (/home/ubuntu/adithya-ref).
+The reference was rendered in Chromium and saved locally (/home/ubuntu/adithya-ref2;
+shared header/menu/modal fragments still come from the first capture, /home/ubuntu/adithya-ref).
 This script keeps the authored markup and compiled utility classes, removes
 framework hydration artifacts, points images at local optimized assets, and adds
 animation hooks consumed by src/main.js.
@@ -21,11 +22,13 @@ from bs4 import BeautifulSoup, Comment, Tag
 
 from copy_overrides import HOME_COPY, PROJECT_COPY, apply_copy
 
-REF = Path("/home/ubuntu/adithya-ref")
+REF = Path("/home/ubuntu/adithya-ref2")
+REF_OLD = Path("/home/ubuntu/adithya-ref")
 OUT = Path("/home/ubuntu/nandafolio")
 SITE = ""  # No canonical host: the site is published on a platform URL.
 PERSON = "Adithya Kumar"
 LINKEDIN = "https://www.linkedin.com/in/adithya-kumar-616273346/"
+EMAIL = "adithya6845@gmail.com"
 
 # Order matters: it drives the home page card order, filter counts and the
 # prev/next chain on case-study pages.
@@ -34,31 +37,43 @@ PROJECT_META = {
         "title": "Vyapaar AI",
         "category": "Flagship",
         "date": "Voice AI",
-        "blurb": "Voice-first AI CFO for Indian SMEs — three voice agents that run collections, suppliers and pricing.",
+        "blurb": "Agentic AI business assistant for Indian SMEs — voice, web, mobile and WhatsApp.",
     },
     "ar-bites": {
         "title": "AR Bites",
         "category": "Flagship",
         "date": "WebAR",
-        "blurb": "WebAR restaurant menu — place a life-size 3D dish on your table straight from the browser.",
+        "blurb": "WebAR restaurant menu that places a life-size 3D dish on the table from a QR code.",
     },
     "synthetic-sentinel": {
         "title": "Synthetic Sentinel",
         "category": "Flagship",
         "date": "Computer Vision",
-        "blurb": "AI surveillance mission control with natural-language threat queries over live CCTV.",
+        "blurb": "AI surveillance mission control — YOLOv8 cameras steered by plain-English commands.",
     },
     "meditwin": {
-        "title": "MediTwin",
+        "title": "Digital Twin & AI Drug Analysis",
         "category": "AI & Vision",
         "date": "Digital Twin",
-        "blurb": "Patient digital twin that simulates cardiovascular and diabetes risk from everyday vitals.",
+        "blurb": "AI digital twin that simulates patient health over time and flags drug-drug interactions.",
+    },
+    "predictive-traffic-density": {
+        "title": "Predictive Traffic Density",
+        "category": "AI & Vision",
+        "date": "LSTM Forecast",
+        "blurb": "LSTM forecasting of live traffic congestion on a real-time Bengaluru map.",
+    },
+    "ar-healthcare-training": {
+        "title": "AR Healthcare Training",
+        "category": "AR/VR",
+        "date": "AR Training",
+        "blurb": "Augmented reality first-aid and CPR training simulator with guided 3D steps.",
     },
     "phishing-email-classifier": {
         "title": "Phishing Email Classifier",
         "category": "Security",
         "date": "NLP Security",
-        "blurb": "NLP security filter that reads an email's language and links before you click.",
+        "blurb": "NLP security filter that reads an email's wording and links before you click.",
     },
     "voice-authentication": {
         "title": "Voice-Based Secure Authentication",
@@ -80,6 +95,8 @@ IMAGE_STEMS = set(SLUGS)
 IMAGE_ALIASES = {
     "phishing-classifier": "phishing-email-classifier",
     "voice-auth": "voice-authentication",
+    "traffic-density": "predictive-traffic-density",
+    "ar-healthcare": "ar-healthcare-training",
 }
 
 RESUME_VERSIONS = {
@@ -91,7 +108,7 @@ RESUME_VERSIONS = {
 }
 
 FILTERS = {
-    "All Projects (7)": "all",
+    "All Projects (9)": "all",
     "★ Flagships (3)": "Flagship",
     "🧠 AI & Vision": "AI & Vision",
     "🕶️ AR/VR": "AR/VR",
@@ -100,13 +117,14 @@ FILTERS = {
 }
 
 AWARD_TABS = {
-    "🏆 All (12)": "all",
-    "🥇 First (4)": "first",
+    "🏆 All (14)": "all",
+    "🥇 First (5)": "first",
     "🥈 Second (6)": "second",
     "🥉 Third (2)": "third",
+    "🌟 Finalist (1)": "finalist",
 }
 
-AWARD_PLACES = {"1st": "first", "2nd": "second", "3rd": "third"}
+AWARD_PLACES = {"1st": "first", "2nd": "second", "3rd": "third", "TOP 5": "finalist"}
 
 ICON_MENU = (
     '<svg data-menu-icon="open" aria-hidden="true" class="lucide lucide-menu w-5 h-5" '
@@ -255,6 +273,8 @@ def optimize_img(img: Tag, *, eager: bool = False, sizes: str | None = None) -> 
             img["sizes"] = sizes
     else:
         stem = Path(original).stem
+        if stem.endswith("-3d"):
+            stem = stem[: -len("-3d")]
         stem = IMAGE_ALIASES.get(stem, stem)
         if stem not in IMAGE_STEMS:
             raise RuntimeError(f"Unknown project image: {original}")
@@ -333,7 +353,7 @@ def build_header(home_soup: BeautifulSoup) -> Tag:
         toggle.append(child)
 
     # Mobile directory from the captured open state.
-    menu_source = BeautifulSoup((REF / "mobilemenu.fragment.html").read_text(), "html.parser")
+    menu_source = BeautifulSoup((REF_OLD / "mobilemenu.fragment.html").read_text(), "html.parser")
     panel = next(el for el in menu_source.find_all("div") if has_cls(el, "md:hidden", "mt-2"))
     remove_comments(panel)
     strip_runtime_attrs(panel)
@@ -360,7 +380,7 @@ def build_footer(home_soup: BeautifulSoup) -> Tag:
 
 
 def build_resume_modal() -> Tag:
-    soup = BeautifulSoup((REF / "modal.fragment.html").read_text(), "html.parser")
+    soup = BeautifulSoup((REF_OLD / "modal.fragment.html").read_text(), "html.parser")
     modal = next(el for el in soup.find_all("div") if has_cls(el, "fixed", "inset-0"))
     remove_comments(modal)
     strip_runtime_attrs(modal)
@@ -649,6 +669,10 @@ def prepare_hero(hero: Tag) -> None:
         float_div.append(badge)
         anchor.append(float_div)
 
+    # The live sticker still says "Engineer Intern"; the role is now Web Development Intern.
+    for node in hero.find_all(string=lambda t: t and t.strip() == "Engineer Intern"):
+        node.replace_with("Web Dev Intern")
+
 
 def prepare_home_main(soup: BeautifulSoup) -> Tag:
     main = soup.find("main")
@@ -780,22 +804,22 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     reveal(status, y=35, rot=-2, rest=-1, delay=200, dur=0.85, fade=0.55)
     add_cls(status, "about-status")
 
-    # Counters inside the note card: graduation year (2028) and podiums (12).
+    # Counters inside the note card: graduation year (2028) and hackathon wins (14).
+    # The live capture arrives settled, so the final digits are read from the
+    # inner span, recorded as the target and reset to 0 for the count-up.
     set_counters = 0
     for span in left.find_all("span"):
         if not has_cls(span, "block", "font-display", "font-black"):
             continue
-        txt = text_of(span)
         inner = span.find("span")
         if inner is None:
             continue
-        if txt == "2018":
-            inner["data-counter"] = "2028"
-            set_counters += 1
-        elif "Podium" in txt:
-            inner["data-counter"] = "12"
-            inner.string = "0"
-            set_counters += 1
+        digits = re.sub(r"[^0-9]", "", text_of(inner))
+        if not digits:
+            continue
+        inner["data-counter"] = digits
+        inner.string = "0"
+        set_counters += 1
     if set_counters != 2:
         raise RuntimeError(f"Expected 2 about counters, hooked {set_counters}")
 
@@ -850,7 +874,7 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     )
     if stat_grid is None:
         raise RuntimeError("Awards stat grid not found")
-    stat_targets = ["12", "4", "6", "2"]
+    stat_targets = ["13", "5", "6", "2"]
     stat_wrappers = stat_grid.find_all("div", recursive=False)
     if len(stat_wrappers) != 5:
         raise RuntimeError(f"Expected 5 award stats, found {len(stat_wrappers)}")
@@ -859,13 +883,18 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         add_cls(wrapper, "award-stat")
         if index < 4:
             number = next(
-                (s for s in wrapper.find_all("span") if has_cls(s, "font-display", "font-black") and text_of(s) == "0"),
+                (s for s in wrapper.find_all("span") if has_cls(s, "font-display", "font-black") and text_of(s) == stat_targets[index]),
                 None,
             )
             if number is None:
                 raise RuntimeError(f"Award stat counter {index} not found")
-            number["data-counter"] = stat_targets[index]
-            number.string = "0"
+            inner = number.find("span")
+            if inner is not None:
+                inner["data-counter"] = stat_targets[index]
+                inner.string = "0"
+            else:
+                number["data-counter"] = stat_targets[index]
+                number.string = "0"
 
     podium = next((c for c in awards.find_all("div", recursive=False) if has_cls(c, "mb-16")), None)
     if podium is not None:
@@ -897,9 +926,9 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         raise RuntimeError("Awards grid not found")
     awards_grid["id"] = "awards-grid"
     award_cards = awards_grid.find_all("article", recursive=False)
-    if len(award_cards) != 12:
-        raise RuntimeError(f"Expected 12 award cards, found {len(award_cards)}")
-    place_counts = {"first": 0, "second": 0, "third": 0}
+    if len(award_cards) != 14:
+        raise RuntimeError(f"Expected 14 award cards, found {len(award_cards)}")
+    place_counts = {"first": 0, "second": 0, "third": 0, "finalist": 0}
     for index, card in enumerate(award_cards):
         place_span = next((s for s in card.find_all("span") if text_of(s) in AWARD_PLACES), None)
         if place_span is None:
@@ -910,7 +939,7 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         rotation = -0.8 if index % 3 == 0 else (0.8 if index % 3 == 1 else 0.0)
         reveal(card, y=36, rot=rotation, rest=rotation, delay=(index % 3) * 70, dur=0.8, fade=0.55)
         add_cls(card, "award-card")
-    if place_counts != {"first": 4, "second": 6, "third": 2}:
+    if place_counts != {"first": 5, "second": 6, "third": 2, "finalist": 1}:
         raise RuntimeError(f"Award place counts unexpected: {place_counts}")
 
     # --- Process -----------------------------------------------------------
@@ -943,11 +972,11 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     reveal(card, y=50, rot=1.5, rest=0.5, scale=0.94, dur=0.9, fade=0.6)
     add_cls(card, "contact-card")
     for button in card.find_all("button"):
-        if "Copy Profile Link" in text_of(button):
+        if "Copy" in text_of(button):
             button["id"] = "copy-email"
-            button["data-copy-value"] = LINKEDIN
+            button["data-copy-value"] = EMAIL
     if card.find("button", id="copy-email") is None:
-        raise RuntimeError("Copy Profile Link button not found")
+        raise RuntimeError("Copy Email button not found")
 
     # The live Bengaluru clock is the span immediately after "Local Time:".
     clock_label = main.find(string=lambda t: t and "Local Time:" in t)
@@ -1046,7 +1075,7 @@ def build() -> None:
     print("wrote index.html", len(home_html))
 
     for slug, meta in PROJECT_META.items():
-        page = BeautifulSoup((REF / f"project-{slug}.html").read_text(), "html.parser")
+        page = BeautifulSoup((REF / "pages" / f"{slug}.html").read_text(), "html.parser")
         page_header = build_header(home)
         page_footer = build_footer(home)
         page_modal = build_resume_modal()

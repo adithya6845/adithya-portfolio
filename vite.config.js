@@ -56,6 +56,8 @@ export default defineConfig({
         arBites: resolve(root, "projects/ar-bites/index.html"),
         syntheticSentinel: resolve(root, "projects/synthetic-sentinel/index.html"),
         meditwin: resolve(root, "projects/meditwin/index.html"),
+        predictiveTrafficDensity: resolve(root, "projects/predictive-traffic-density/index.html"),
+        arHealthcareTraining: resolve(root, "projects/ar-healthcare-training/index.html"),
         phishingEmailClassifier: resolve(root, "projects/phishing-email-classifier/index.html"),
         voiceAuthentication: resolve(root, "projects/voice-authentication/index.html"),
         employeeInventory: resolve(root, "projects/employee-inventory/index.html"),

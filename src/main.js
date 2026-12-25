@@ -18,8 +18,9 @@ const prefersReduced = () => reduceMotionQuery.matches;
 
 const ROLES = [
   'AI & AR/VR Engineer',
-  'Engineer Intern (Vayu Aarambh)',
+  'Web Dev Intern (Vayu Aarambh)',
   'Computer Vision & WebAR Builder',
+  '14× Hackathon Winner · 5 Firsts',
   'Open to Internships (Bengaluru)',
 ];
 
@@ -36,6 +37,8 @@ const PROJECT_DATES = {
   'ar-bites': 'WebAR',
   'synthetic-sentinel': 'Computer Vision',
   meditwin: 'Digital Twin',
+  'predictive-traffic-density': 'LSTM Forecast',
+  'ar-healthcare-training': 'AR Training',
   'phishing-email-classifier': 'NLP Security',
   'voice-authentication': 'Voice Biometrics',
   'employee-inventory': 'Full-stack',

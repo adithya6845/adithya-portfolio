@@ -17,12 +17,14 @@
 | `projects/vyapaar-ai/index.html` | `/projects/vyapaar-ai` |
 | `projects/ar-bites/index.html` | `/projects/ar-bites` |
 | `projects/synthetic-sentinel/index.html` | `/projects/synthetic-sentinel` |
-| `projects/meditwin/index.html` | `/projects/meditwin` |
+| `projects/meditwin/index.html` | `/projects/meditwin` (Digital Twin & AI Drug Analysis) |
+| `projects/predictive-traffic-density/index.html` | `/projects/predictive-traffic-density` |
+| `projects/ar-healthcare-training/index.html` | `/projects/ar-healthcare-training` |
 | `projects/phishing-email-classifier/index.html` | `/projects/phishing-email-classifier` |
 | `projects/voice-authentication/index.html` | `/projects/voice-authentication` |
 | `projects/employee-inventory/index.html` | `/projects/employee-inventory` |
 
-`vite.config.js` declares all eight HTML inputs in MPA mode and rewrites clean URLs such as `/projects/vyapaar-ai` to the matching `index.html` in both dev and preview. `npm run build` writes to `dist/`, which is the publishable static root. Vite's dev server runs on port 3000 for Preview.
+`vite.config.js` declares all ten HTML inputs in MPA mode and rewrites clean URLs such as `/projects/vyapaar-ai` to the matching `index.html` in both dev and preview. `npm run build` writes to `dist/`, which is the publishable static root. Vite's dev server runs on port 3000 for Preview.
 
 ## Source layout
 
@@ -53,7 +55,7 @@ Every page shares the same shell: scroll progress bar, fixed navbar, mobile dire
 - **Continuous**: skills marquees use CSS keyframes and pause on hover; the portrait, stickers, and sparkle use looping Motion One keyframes.
 - **Progress**: scroll progress and the experience timeline line use spring-smoothed motion values.
 - **Counters**: `[data-counter]` values animate when scrolled into view; the graduation year starts at target − 10 (2018 → 2028) to match the reference.
-- **Awards**: tabs filter the 12 award cards by `data-award-place`; cards are marked visible on filter so a filtered view never shows faded slots.
+- **Awards**: tabs filter the 14 award cards by `data-award-place`; cards are marked visible on filter so a filtered view never shows faded slots.
 
 ## Responsive strategy
 
