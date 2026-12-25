@@ -817,6 +817,9 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         digits = re.sub(r"[^0-9]", "", text_of(inner))
         if not digits:
             continue
+        if "Wins" in text_of(span):
+            # 13 podium wins; the 14th award is a Top-5 finalist, not a win.
+            digits = "13"
         inner["data-counter"] = digits
         inner.string = "0"
         set_counters += 1
@@ -874,10 +877,22 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     )
     if stat_grid is None:
         raise RuntimeError("Awards stat grid not found")
+    # The total prize-money tile is not shown; drop it and let the four
+    # remaining stats fill the row.
+    prize_tile = next(
+        (w for w in stat_grid.find_all("div", recursive=False) if "Prize money" in text_of(w)),
+        None,
+    )
+    if prize_tile is None:
+        raise RuntimeError("Awards prize-money tile not found")
+    prize_tile.decompose()
+    stat_grid["class"] = [
+        "lg:grid-cols-4" if c == "md:grid-cols-5" else c for c in (stat_grid.get("class") or [])
+    ]
     stat_targets = ["13", "5", "6", "2"]
     stat_wrappers = stat_grid.find_all("div", recursive=False)
-    if len(stat_wrappers) != 5:
-        raise RuntimeError(f"Expected 5 award stats, found {len(stat_wrappers)}")
+    if len(stat_wrappers) != 4:
+        raise RuntimeError(f"Expected 4 award stats, found {len(stat_wrappers)}")
     for index, wrapper in enumerate(stat_wrappers):
         reveal(wrapper, y=35, rot=-2.0 if index % 2 == 0 else 2.0, rest=-0.8 if index % 2 == 0 else 0.8, delay=index * 80, dur=0.8, fade=0.55)
         add_cls(wrapper, "award-stat")
@@ -900,6 +915,23 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
     if podium is not None:
         reveal(podium, y=40, dur=0.8, fade=0.55)
         add_cls(podium, "podium-block")
+        # Third podium spot: Code Spark 2026 (2nd place, Rs 20,000) replaces the
+        # Hacktoberfest "Best Use of Gemma 4" entry.
+        podium_grid = podium.find("div", class_="grid")
+        podium_items = podium_grid.find_all("div", recursive=False) if podium_grid else []
+        if len(podium_items) != 3:
+            raise RuntimeError(f"Expected 3 podium entries, found {len(podium_items)}")
+        third = podium_items[2]
+        third_spans = [sp for sp in third.find_all("span") if text_of(sp)]
+        if len(third_spans) < 3 or text_of(third_spans[1]) != "Best Use of Gemma 4":
+            raise RuntimeError("Podium third entry is not the expected Gemma win")
+        third_spans[0].string = "2nd PLACE"
+        third_spans[1].string = "Code Spark 2026"
+        third_spans[2].string = "₹20,000"
+        for el in third.find_all("div"):
+            classes = el.get("class") or []
+            if "bg-[#fdba74]" in classes:
+                el["class"] = ["bg-[#e2e8f0]" if c == "bg-[#fdba74]" else c for c in classes]
 
     award_tabs = next(
         (c for c in awards.find_all("div", recursive=False) if has_cls(c, "flex", "flex-wrap", "items-center", "gap-2", "mb-6")),
@@ -987,6 +1019,10 @@ def prepare_home_main(soup: BeautifulSoup) -> Tag:
         raise RuntimeError("Clock value span not found")
     add_cls(clock, "js-ist-clock")
     clock.string = "--:--:-- --"
+
+    # 13 podium wins: the "14x" headings become "13x".
+    for node in root.find_all(string=lambda t: t and t.strip() in ("14× Hackathon Wins", "14× Hackathon Winner")):
+        node.replace_with(node.replace("14×", "13×"))
 
     # The reference streamed the page inside framework wrappers that carry
     # leftover inline opacity styles. Those stale animation states must go.

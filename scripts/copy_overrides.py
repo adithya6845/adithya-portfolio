@@ -125,7 +125,7 @@ HOME_COPY: list[dict] = [
     # Hero
     _t(
         "section p.text-stone-700",
-        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028, and a Web Development Intern at Vayu Aarambh Innovations (remote) in 2026. I build AI and AR/VR products people can open and use — Vyapaar AI, AR Bites, Synthetic Sentinel, MediTwin and TrafficIQ. A 14× hackathon winner this season, five of them first places.",
+        "I'm a CSE (AI & ML) undergraduate at AMC Engineering College, Bengaluru, graduating in 2028, and a Web Development Intern at Vayu Aarambh Innovations (remote) in 2026. I build AI and AR/VR products people can open and use — Vyapaar AI, AR Bites, Synthetic Sentinel, MediTwin and TrafficIQ. A 13× hackathon winner this season, five of them first places.",
     ),
     # Projects section
     _t(
@@ -154,7 +154,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         ".about-note p",
-        "I take these builds to hackathons and came home with fourteen wins in one season — five first places, including Tech Avishkar 3.0 and Build Bengaluru 2.0, plus a Top 5 finish at the Databricks Campus Hackathon. I'm looking for internships where I can keep building AI and AR/VR products.",
+        "I take these builds to hackathons and came home with thirteen wins in one season — five first places, including Tech Avishkar 3.0 and Build Bengaluru 2.0, plus a Top 5 finish at the Databricks Campus Hackathon. I'm looking for internships where I can keep building AI and AR/VR products.",
         index=3,
     ),
     _t(
@@ -164,7 +164,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         ".timeline-card p",
-        "Five first places, six seconds and two thirds in one season, including Tech Avishkar 3.0 and Build Bengaluru 2.0 — plus a Databricks Top 5. ₹1,17,500 in prizes.",
+        "Five first places, six seconds and two thirds in one season, including Tech Avishkar 3.0 and Build Bengaluru 2.0 — plus a Databricks Top 5.",
         index=1,
     ),
     _t(
@@ -180,7 +180,7 @@ HOME_COPY: list[dict] = [
     # Experience section
     _t(
         "#experience .section-heading p",
-        "One internship, fourteen hackathon wins and a degree in progress — the receipts behind the projects above.",
+        "One internship, thirteen hackathon wins and a degree in progress — the receipts behind the projects above.",
     ),
     _t(
         "#experience-list .experience-card li span:last-child",
@@ -199,7 +199,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         "#experience-list .experience-card li span:last-child",
-        "First place at Build Bengaluru 2.0 (₹25,000) and Virtuovation 2.0 (₹20,000); ₹1,17,500 in total cash prizes. Finalist at the Databricks Campus Hackathon (BMSCE).",
+        "First place at Build Bengaluru 2.0 (₹25,000) and Virtuovation 2.0 (₹20,000). Finalist at the Databricks Campus Hackathon (BMSCE).",
         index=3,
     ),
     _t(
@@ -239,7 +239,7 @@ HOME_COPY: list[dict] = [
     ),
     _t(
         "#how-i-work .process-card p",
-        "Hackathons are the fastest feedback loop I know: fourteen wins in one season, and judges telling me in four minutes what a month of guessing wouldn't.",
+        "Hackathons are the fastest feedback loop I know: thirteen wins in one season, and judges telling me in four minutes what a month of guessing wouldn't.",
         index=7,
     ),
     # Skills section

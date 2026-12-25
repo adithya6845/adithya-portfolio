@@ -20,7 +20,7 @@ const ROLES = [
   'AI & AR/VR Engineer',
   'Web Dev Intern (Vayu Aarambh)',
   'Computer Vision & WebAR Builder',
-  '14× Hackathon Winner · 5 Firsts',
+  '13× Hackathon Winner · 5 Firsts',
   'Open to Internships (Bengaluru)',
 ];
 
